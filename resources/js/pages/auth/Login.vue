@@ -83,6 +83,12 @@ const submit = () => {
             </div>
 
             <div class="text-center text-sm text-muted-foreground">Accounts are created by your system administrator.</div>
+
+            <div class="rounded-md border border-amber-300 bg-amber-50 p-3 text-center text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+                <strong>Demonstration prototype.</strong> This is an independent software demo and is not an official system of, endorsed by, or
+                approved by the Bangsamoro Government, the Commission on Audit, or any government agency. All data shown is fictitious. Not for use
+                as an official book of accounts.
+            </div>
         </form>
     </AuthBase>
 </template>

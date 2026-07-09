@@ -1,0 +1,68 @@
+# Unified Accounting System — Demonstration Prototype
+
+A demonstration prototype of a unified government accounting system designed
+around the accounting framework used by Philippine public-sector agencies:
+the Government Accounting Manual (GAM) for National Government Agencies, the
+Unified Accounts Code Structure (UACS), and standard COA document flows
+(JEV, ORS, DV, OR, deposits, trial balance, and journals).
+
+> ## ⚠️ Important disclaimer
+>
+> **This software is an independent demonstration prototype.**
+>
+> - It is **not** an official system of, endorsed by, commissioned by, or
+>   approved by the Bangsamoro Government (BARMM), the Commission on Audit
+>   (COA), or any other government agency or instrumentality.
+> - It has **not** undergone COA evaluation or approval and **must not be
+>   used to keep the official books of accounts** of any government agency.
+>   Under Philippine regulations, a government agency adopting a
+>   computerized accounting system must first secure the appropriate
+>   evaluation and approval from the Commission on Audit.
+> - It is **not a substitute for eNGAS** or any officially prescribed system.
+> - All names, accounts, transactions, payees, and figures in this demo are
+>   **fictitious** and seeded for demonstration purposes only. Any
+>   resemblance to real transactions or persons is coincidental.
+> - References to "BARMM," "COA," GAM, UACS, and related terms are used
+>   solely to describe the accounting framework the prototype models, and do
+>   not imply any affiliation or endorsement.
+>
+> The software is provided **"as is," without warranty of any kind**. See
+> [LICENSE](LICENSE).
+
+## What it demonstrates
+
+- Role-based access: admin, accountant, cashier, budget officer, viewer
+- General ledger: journal entry vouchers with draft → posted → void lifecycle
+- Disbursements: obligation requests (ORS) and disbursement vouchers (DV)
+  with deductions and payment
+- Collections: official receipts, deposits, and report of collections
+- Reports: trial balance and journals
+- Masterfiles: chart of accounts, fund clusters, accounting periods, payees,
+  bank accounts, document sequences
+
+## Running the demo locally
+
+```bash
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+php artisan migrate:fresh --seed
+composer run dev
+```
+
+Then open http://127.0.0.1:8000 and log in with one of the seeded demo
+accounts (password is `password` for all):
+
+| Email | Role |
+|---|---|
+| admin@barmm.gov.ph | Admin |
+| accountant@barmm.gov.ph | Accountant |
+| cashier@barmm.gov.ph | Cashier |
+| budget@barmm.gov.ph | Budget Officer |
+| viewer@barmm.gov.ph | Viewer |
+
+(The demo email addresses are fictitious placeholders and are not real
+government mailboxes.)
+
+## Tech stack
+
+Laravel 12, Inertia.js, Vue 3, TypeScript, Tailwind CSS.
