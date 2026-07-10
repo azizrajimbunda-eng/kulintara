@@ -25,10 +25,7 @@ class UpdateOrsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fund_cluster_id' => [
-                'required',
-                Rule::exists('fund_clusters', 'id')->where('is_active', true),
-            ],
+            // fund_cluster_id is immutable after numbering: ors_no encodes it.
             'date' => ['required', 'date'],
             'payee_id' => [
                 'required',

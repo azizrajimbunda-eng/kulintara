@@ -167,9 +167,8 @@ class JevController extends Controller
         $lines = $request->lines();
 
         DB::transaction(function () use ($jev, $data, $lines): void {
-            // The jev_no never changes, even when the fund cluster or date do.
+            // The jev_no and fund_cluster_id never change; jev_no encodes the cluster.
             $jev->update([
-                'fund_cluster_id' => $data['fund_cluster_id'],
                 'date' => Carbon::parse($data['date'])->toDateString(),
                 'particulars' => $data['particulars'],
                 'journal_type' => $data['journal_type'],

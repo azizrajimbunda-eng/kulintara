@@ -120,13 +120,13 @@ const submit = () => {
                             <select
                                 id="fund_cluster_id"
                                 v-model="form.fund_cluster_id"
-                                required
+                                disabled
                                 class="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
                             >
                                 <option value="" disabled>Select fund cluster…</option>
                                 <option v-for="fc in fundClusters" :key="fc.id" :value="String(fc.id)">{{ fc.code }} — {{ fc.name }}</option>
                             </select>
-                            <p class="text-xs text-muted-foreground">The ORS number keeps its original series even if the fund cluster changes.</p>
+                            <p class="text-xs text-muted-foreground">Fixed after numbering.</p>
                             <InputError :message="form.errors.fund_cluster_id" />
                         </div>
 

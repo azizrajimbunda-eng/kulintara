@@ -169,8 +169,8 @@ class OrsController extends Controller
                 $totalAmount = bcadd($totalAmount, (string) $line['amount'], 2);
             }
 
+            // fund_cluster_id never changes; ors_no encodes the cluster.
             $ors->update([
-                'fund_cluster_id' => $validated['fund_cluster_id'],
                 'date' => $validated['date'],
                 'payee_id' => $validated['payee_id'],
                 'office' => $validated['office'] ?? null,

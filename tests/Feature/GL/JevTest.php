@@ -494,6 +494,27 @@ it('updates a draft jev by replacing its lines while keeping the jev_no', functi
         ->and($jev->lines->pluck('line_no')->all())->toBe([1, 2, 3]);
 });
 
+it('ignores an attempt to change the fund cluster when updating a draft jev', function () {
+    $fundCluster = jev_fundCluster();
+    $otherFundCluster = jev_fundCluster('02');
+    $user = jev_accountant();
+    $cash = jev_account('10101010');
+    $income = jev_incomeAccount();
+
+    $jev = jev_draft($fundCluster, $user, [
+        ['account_id' => $cash->id, 'debit' => '100.00'],
+        ['account_id' => $income->id, 'credit' => '100.00'],
+    ]);
+
+    $payload = jev_payload($otherFundCluster, $cash, $income);
+
+    $this->actingAs($user)
+        ->put("/gl/jevs/{$jev->id}", $payload)
+        ->assertRedirect("/gl/jevs/{$jev->id}");
+
+    expect($jev->refresh()->fund_cluster_id)->toBe($fundCluster->id);
+});
+
 it('deletes a draft jev together with its lines', function () {
     $fundCluster = jev_fundCluster();
     $user = jev_accountant();

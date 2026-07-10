@@ -250,6 +250,21 @@ it('updates a draft ors, replacing its lines and recomputing the total', functio
         ->and($ors->lines->first()->line_no)->toBe(1);
 });
 
+it('ignores an attempt to change the fund cluster when updating a draft ors', function () {
+    $user = User::factory()->role('budget_officer')->create();
+    $fundCluster = ors_fundCluster();
+    $otherFundCluster = FundCluster::create(['code' => '02', 'name' => 'Special Trust Fund', 'is_active' => true]);
+    $ors = ors_make($user, $fundCluster);
+
+    $payload = ors_payload($otherFundCluster);
+
+    $this->actingAs($user)
+        ->put("/disbursements/ors/{$ors->id}", $payload)
+        ->assertRedirect("/disbursements/ors/{$ors->id}");
+
+    expect($ors->refresh()->fund_cluster_id)->toBe($fundCluster->id);
+});
+
 it('forbids editing an ors that is not a draft', function () {
     $user = User::factory()->role('budget_officer')->create();
     $fundCluster = ors_fundCluster();

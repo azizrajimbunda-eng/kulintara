@@ -125,10 +125,11 @@ const selectClass =
             <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 md:grid-cols-4 dark:border-sidebar-border">
                 <div class="grid gap-2">
                     <Label for="fund_cluster_id">Fund cluster</Label>
-                    <select id="fund_cluster_id" v-model="form.fund_cluster_id" :class="selectClass" required>
+                    <select id="fund_cluster_id" v-model="form.fund_cluster_id" :class="selectClass" disabled>
                         <option value="" disabled>Select fund cluster</option>
                         <option v-for="fc in fundClusters" :key="fc.id" :value="fc.id">{{ fc.code }} — {{ fc.name }}</option>
                     </select>
+                    <p class="text-xs text-muted-foreground">Fixed after numbering.</p>
                     <InputError :message="err('fund_cluster_id')" />
                 </div>
                 <div class="grid gap-2">
