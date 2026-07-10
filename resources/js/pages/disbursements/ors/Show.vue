@@ -3,8 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Ban, CheckCircle2, Pencil, Printer, Trash2 } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface OrsLine {
     id: number;
@@ -39,6 +40,12 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Obligation Requests', href: '/disbursements/ors' },
     { title: props.ors.ors_no, href: `/disbursements/ors/${props.ors.id}` },
 ];
+
+const page = usePage();
+const actionError = computed(() => {
+    const errors = (page.props.errors ?? {}) as Record<string, string>;
+    return errors.cancel;
+});
 
 const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
@@ -92,6 +99,13 @@ const destroyOrs = () => {
                 class="rounded-md border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-300"
             >
                 {{ flash.success }}
+            </div>
+
+            <div
+                v-if="actionError"
+                class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
+            >
+                {{ actionError }}
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">

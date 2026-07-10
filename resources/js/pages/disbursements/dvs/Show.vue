@@ -109,6 +109,10 @@ const page = usePage();
 const role = computed(() => (page.props.auth as { user?: { role?: string } } | undefined)?.user?.role ?? '');
 const canManage = computed(() => ['admin', 'accountant'].includes(role.value));
 const canPay = computed(() => ['admin', 'accountant', 'cashier'].includes(role.value));
+const actionError = computed(() => {
+    const errors = (page.props.errors ?? {}) as Record<string, string>;
+    return errors.cancel;
+});
 
 const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
@@ -193,6 +197,13 @@ const selectClass =
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
+            <div
+                v-if="actionError"
+                class="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
+            >
+                {{ actionError }}
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-3">
                     <h1 class="text-xl font-semibold">{{ dv.dv_no }}</h1>
