@@ -5,7 +5,7 @@ use App\Http\Controllers\Collections\OfficialReceiptController;
 use App\Http\Controllers\Collections\RcdController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'role:admin,cashier,accountant'])
+Route::middleware(['auth', 'role:admin,cashier,accountant'])
     ->prefix('collections')
     ->name('collections.')
     ->group(function () {

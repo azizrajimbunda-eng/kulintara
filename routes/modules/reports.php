@@ -5,7 +5,7 @@ use App\Http\Controllers\Reports\LedgerController;
 use App\Http\Controllers\Reports\TrialBalanceController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])
+Route::middleware(['auth'])
     ->prefix('reports')
     ->name('reports.')
     ->group(function () {

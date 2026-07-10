@@ -3,7 +3,7 @@
 use App\Http\Controllers\GL\JevController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified', 'role:admin,accountant'])
+Route::middleware(['auth', 'role:admin,accountant'])
     ->prefix('gl')
     ->name('gl.')
     ->group(function () {

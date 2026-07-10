@@ -4,7 +4,7 @@ use App\Http\Controllers\Disbursements\DvController;
 use App\Http\Controllers\Disbursements\OrsController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])
+Route::middleware(['auth'])
     ->prefix('disbursements')
     ->name('disbursements.')
     ->group(function () {
