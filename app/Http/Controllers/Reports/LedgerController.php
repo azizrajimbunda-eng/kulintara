@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\AgencyProfile;
 use App\Models\FundCluster;
+use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -139,8 +140,8 @@ class LedgerController extends Controller
             ->selectRaw('COALESCE(SUM(journal_entry_lines.debit), 0) as total_debit, COALESCE(SUM(journal_entry_lines.credit), 0) as total_credit')
             ->first();
 
-        $openingDebit = number_format((float) $opening->total_debit, 2, '.', '');
-        $openingCredit = number_format((float) $opening->total_credit, 2, '.', '');
+        $openingDebit = Decimal::fromAggregate($opening->total_debit);
+        $openingCredit = Decimal::fromAggregate($opening->total_credit);
 
         $beginning = $account->normal_balance === 'credit'
             ? bcsub($openingCredit, $openingDebit, 2)
@@ -167,8 +168,8 @@ class LedgerController extends Controller
         $totalCredit = '0.00';
 
         foreach ($lines as $line) {
-            $debit = number_format((float) $line->debit, 2, '.', '');
-            $credit = number_format((float) $line->credit, 2, '.', '');
+            $debit = Decimal::fromAggregate($line->debit);
+            $credit = Decimal::fromAggregate($line->credit);
 
             $movement = $account->normal_balance === 'credit'
                 ? bcsub($credit, $debit, 2)

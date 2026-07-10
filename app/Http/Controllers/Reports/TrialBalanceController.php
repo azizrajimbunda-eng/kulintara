@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\AgencyProfile;
 use App\Models\FundCluster;
+use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -108,8 +109,8 @@ class TrialBalanceController extends Controller
 
         foreach ($aggregates as $aggregate) {
             $balance = bcsub(
-                number_format((float) $aggregate->total_debit, 2, '.', ''),
-                number_format((float) $aggregate->total_credit, 2, '.', ''),
+                Decimal::fromAggregate($aggregate->total_debit),
+                Decimal::fromAggregate($aggregate->total_credit),
                 2
             );
 

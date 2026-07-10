@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DisbursementVoucher;
 use App\Models\OfficialReceipt;
+use App\Support\Decimal;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -38,7 +39,11 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(journal_entry_lines.debit), 0) as total_debit, COALESCE(SUM(journal_entry_lines.credit), 0) as total_credit')
             ->first();
 
-        $cashPosition = bcsub((string) $cashTotals->total_debit, (string) $cashTotals->total_credit, 2);
+        $cashPosition = bcsub(
+            Decimal::fromAggregate($cashTotals->total_debit),
+            Decimal::fromAggregate($cashTotals->total_credit),
+            2
+        );
 
         $pendingDvs = DisbursementVoucher::query()
             ->whereIn('status', ['draft', 'for_approval', 'approved'])
