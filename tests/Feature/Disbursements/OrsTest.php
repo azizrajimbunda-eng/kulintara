@@ -201,6 +201,30 @@ it('refuses to cancel an already cancelled ors', function () {
         ->assertForbidden();
 });
 
+it('refuses to cancel an ors with non-cancelled dvs charged against it', function () {
+    $user = User::factory()->role('budget_officer')->create();
+    $ors = ors_make($user, ors_fundCluster(), 'obligated');
+
+    $ors->disbursementVouchers()->create([
+        'dv_no' => '01-2026-07-9901',
+        'fund_cluster_id' => $ors->fund_cluster_id,
+        'date' => now()->toDateString(),
+        'payee_id' => $ors->payee_id,
+        'particulars' => 'Charged against the ORS',
+        'mode_of_payment' => 'check',
+        'gross_amount' => '100.00',
+        'total_deductions' => '0.00',
+        'net_amount' => '100.00',
+        'status' => 'paid',
+    ]);
+
+    $this->actingAs($user)
+        ->post("/disbursements/ors/{$ors->id}/cancel")
+        ->assertSessionHasErrors('cancel');
+
+    expect($ors->refresh()->status)->toBe('obligated');
+});
+
 it('updates a draft ors, replacing its lines and recomputing the total', function () {
     $user = User::factory()->role('budget_officer')->create();
     $fundCluster = ors_fundCluster();

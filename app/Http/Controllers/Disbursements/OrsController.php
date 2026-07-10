@@ -233,6 +233,12 @@ class OrsController extends Controller
     {
         abort_unless(in_array($ors->status, ['draft', 'obligated'], true), 403, 'Only draft or obligated obligation requests can be cancelled.');
 
+        if ($ors->disbursementVouchers()->where('status', '!=', 'cancelled')->exists()) {
+            return back()->withErrors([
+                'cancel' => "Obligation Request {$ors->ors_no} has disbursement vouchers charged against it. Cancel those first.",
+            ]);
+        }
+
         $ors->update(['status' => 'cancelled']);
 
         return redirect()

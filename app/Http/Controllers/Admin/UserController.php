@@ -15,7 +15,8 @@ use Inertia\Response;
 class UserController extends Controller
 {
     /**
-     * List users (trashed users are excluded).
+     * List users, including deactivated (soft-deleted) ones so they can be
+     * restored — otherwise a deactivated user's email is burned forever.
      */
     public function index(Request $request): Response
     {
@@ -25,6 +26,7 @@ class UserController extends Controller
         ];
 
         $users = User::query()
+            ->withTrashed()
             ->when($filters['search'] !== '', function ($query) use ($filters) {
                 $query->where(function ($query) use ($filters) {
                     $query->where('name', 'like', "%{$filters['search']}%")
@@ -34,7 +36,14 @@ class UserController extends Controller
             ->when($filters['role'] !== '', fn ($query) => $query->where('role', $filters['role']))
             ->orderBy('name')
             ->paginate(15)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'deactivated' => $user->trashed(),
+            ]);
 
         return Inertia::render('admin/users/Index', [
             'users' => $users,
@@ -74,6 +83,12 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
+        if ($request->user()->is($user) && $data['role'] !== $user->role) {
+            return back()->withErrors([
+                'role' => 'You cannot change your own role.',
+            ]);
+        }
+
         if (($data['password'] ?? null) === null || $data['password'] === '') {
             unset($data['password']);
         }
@@ -97,6 +112,18 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('success', "User {$user->name} deactivated.");
+    }
+
+    /**
+     * Reactivate a soft-deleted user.
+     */
+    public function restore(User $user): RedirectResponse
+    {
+        $user->restore();
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('success', "User {$user->name} reactivated.");
     }
 
     /**

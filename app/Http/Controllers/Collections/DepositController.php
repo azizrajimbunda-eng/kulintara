@@ -144,9 +144,17 @@ class DepositController extends Controller
 
         try {
             DB::transaction(function () use ($request, $deposit): void {
-                $this->postingService->draftFromDeposit($deposit, $request->user());
+                // Re-read under lock: the pre-transaction status check can
+                // race a concurrent finalize and double-draft the JEV.
+                $locked = Deposit::query()->whereKey($deposit->id)->lockForUpdate()->firstOrFail();
 
-                $deposit->forceFill(['status' => 'deposited'])->save();
+                if ($locked->status !== 'draft') {
+                    throw new \DomainException("Only draft deposits can be finalized. Deposit {$locked->deposit_no} is {$locked->status}.");
+                }
+
+                $this->postingService->draftFromDeposit($locked, $request->user());
+
+                $locked->forceFill(['status' => 'deposited'])->save();
             });
         } catch (\DomainException $e) {
             return back()->withErrors(['finalize' => $e->getMessage()]);

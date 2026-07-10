@@ -98,10 +98,12 @@ class PostingService
 
     /**
      * Reverse a posted JEV: creates and posts a mirror-image JEV (debits and
-     * credits swapped) dated today under the General Journal, then voids the
-     * original.
+     * credits swapped) dated today under the General Journal. The original
+     * stays posted — the pair nets to zero in the ledger and both remain on
+     * the books for the audit trail (mirror-only reversal, per GAM practice).
      *
-     * @throws \DomainException when the JEV is not posted.
+     * @throws \DomainException when the JEV is not posted, was already
+     *                          reversed, or belongs to a source document.
      */
     public function reverse(JournalEntryVoucher $jev, User $user, string $reason): JournalEntryVoucher
     {
@@ -109,7 +111,22 @@ class PostingService
             throw new \DomainException("Only posted JEVs can be reversed. JEV {$jev->jev_no} is {$jev->status}.");
         }
 
+        if ($jev->reference_type !== null) {
+            throw new \DomainException(
+                "JEV {$jev->jev_no} documents a source transaction and cannot be reversed directly. Manage it from its source document."
+            );
+        }
+
         return DB::transaction(function () use ($jev, $user, $reason): JournalEntryVoucher {
+            $existing = JournalEntryVoucher::query()
+                ->where('reversal_of_id', $jev->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing !== null) {
+                throw new \DomainException("JEV {$jev->jev_no} was already reversed by {$existing->jev_no}.");
+            }
+
             $today = now();
 
             $reversal = JournalEntryVoucher::create([
@@ -135,8 +152,6 @@ class PostingService
 
             $this->post($reversal, $user);
 
-            $jev->forceFill(['status' => 'void'])->save();
-
             return $reversal->refresh()->load('lines');
         });
     }
@@ -152,6 +167,10 @@ class PostingService
      */
     public function draftFromDisbursement(DisbursementVoucher $dv, User $user): JournalEntryVoucher
     {
+        if ($dv->journal_entry_voucher_id !== null) {
+            throw new \DomainException("DV {$dv->dv_no} already has a journal entry voucher.");
+        }
+
         $lines = $dv->lines()->get();
         $deductions = $dv->deductions()->get();
 
@@ -250,6 +269,10 @@ class PostingService
      */
     public function draftFromCollection(OfficialReceipt $or, User $user): JournalEntryVoucher
     {
+        if ($or->journal_entry_voucher_id !== null) {
+            throw new \DomainException("OR {$or->or_no} already has a journal entry voucher.");
+        }
+
         $lines = $or->lines()->get();
 
         if ($lines->isEmpty()) {
@@ -309,6 +332,10 @@ class PostingService
      */
     public function draftFromDeposit(Deposit $deposit, User $user): JournalEntryVoucher
     {
+        if ($deposit->journal_entry_voucher_id !== null) {
+            throw new \DomainException("Deposit {$deposit->deposit_no} already has a journal entry voucher.");
+        }
+
         $bankAccount = $deposit->bankAccount;
 
         if ($bankAccount === null) {

@@ -181,7 +181,7 @@ it('rejects posting a jev that is not a draft', function () {
         ->toThrow(DomainException::class, 'Only draft');
 });
 
-it('reverses a posted jev with a posted mirror entry and voids the original', function () {
+it('reverses a posted jev with a posted mirror entry while the original stays posted', function () {
     $fundCluster = ps_fundCluster();
     $user = User::factory()->create(['role' => 'accountant']);
     $cash = ps_account('10101010');
@@ -198,7 +198,8 @@ it('reverses a posted jev with a posted mirror entry and voids the original', fu
 
     $reversal = $service->reverse($jev->refresh(), $user, 'Encoding error');
 
-    expect($jev->refresh()->status)->toBe('void')
+    // Mirror-only reversal: both stay posted and net to zero in reports.
+    expect($jev->refresh()->status)->toBe('posted')
         ->and($reversal->status)->toBe('posted')
         ->and($reversal->journal_type)->toBe('GJ')
         ->and($reversal->reversal_of_id)->toBe($jev->id)

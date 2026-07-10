@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Disbursements;
 
+use App\Models\DisbursementVoucher;
+use App\Models\ObligationRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -73,9 +75,57 @@ class StoreDvRequest extends FormRequest
                         'deductions',
                         'The net amount (gross amount less deductions) must be greater than zero.'
                     );
+
+                    return;
                 }
+
+                $this->checkObligationBalance($validator, $gross);
             },
         ];
+    }
+
+    /**
+     * The DV's gross amount may not exceed what is left of the obligation:
+     * the ORS total less the gross of every other non-cancelled DV charged
+     * against it.
+     */
+    private function checkObligationBalance(Validator $validator, string $gross): void
+    {
+        $orsId = $this->input('obligation_request_id');
+
+        if ($orsId === null || $orsId === '') {
+            return;
+        }
+
+        $ors = ObligationRequest::find($orsId);
+
+        if ($ors === null) {
+            return; // the exists rule already flags this
+        }
+
+        $charged = (string) DisbursementVoucher::query()
+            ->where('obligation_request_id', $ors->id)
+            ->where('status', '!=', 'cancelled')
+            ->when($this->currentDvId(), fn ($query, $id) => $query->whereKeyNot($id))
+            ->sum('gross_amount');
+
+        $remaining = bcsub((string) $ors->total_amount, $charged, 2);
+
+        if (bccomp($gross, $remaining, 2) === 1) {
+            $validator->errors()->add(
+                'obligation_request_id',
+                "The gross amount ({$gross}) exceeds the remaining balance ({$remaining}) of obligation request {$ors->ors_no}."
+            );
+        }
+    }
+
+    /**
+     * The DV being edited, so its own gross is not counted against the
+     * obligation. Null on create.
+     */
+    protected function currentDvId(): ?int
+    {
+        return null;
     }
 
     /**

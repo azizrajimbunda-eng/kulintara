@@ -215,16 +215,23 @@ class DvController extends Controller
 
         try {
             DB::transaction(function () use ($dv, $data, $request, $postingService): void {
-                $dv->update([
+                // Re-read under lock: the pre-transaction status check can
+                // race a concurrent pay/cancel and double-draft the JEV.
+                $locked = DisbursementVoucher::query()->whereKey($dv->id)->lockForUpdate()->firstOrFail();
+
+                if ($locked->status !== 'approved') {
+                    throw new \DomainException("Only approved disbursement vouchers can be paid. DV {$locked->dv_no} is {$locked->status}.");
+                }
+
+                $locked->update([
                     'payment_date' => $data['payment_date'],
                     'payment_reference' => $data['payment_reference'],
-                    'bank_account_id' => $dv->mode_of_payment === 'cash' ? null : $data['bank_account_id'],
+                    'bank_account_id' => $locked->mode_of_payment === 'cash' ? null : $data['bank_account_id'],
                     'status' => 'paid',
                 ]);
 
-                $jev = $postingService->draftFromDisbursement($dv, $request->user());
-
-                $dv->update(['journal_entry_voucher_id' => $jev->id]);
+                // draftFromDisbursement links the JEV to the DV itself.
+                $postingService->draftFromDisbursement($locked, $request->user());
             });
         } catch (\DomainException $e) {
             return back()
@@ -244,7 +251,19 @@ class DvController extends Controller
     {
         abort_unless($dv->status !== 'paid', 403);
 
-        $dv->update(['status' => 'cancelled']);
+        try {
+            DB::transaction(function () use ($dv): void {
+                $locked = DisbursementVoucher::query()->whereKey($dv->id)->lockForUpdate()->firstOrFail();
+
+                if ($locked->status === 'paid') {
+                    throw new \DomainException("DV {$locked->dv_no} was already paid and can no longer be cancelled.");
+                }
+
+                $locked->update(['status' => 'cancelled']);
+            });
+        } catch (\DomainException $e) {
+            return back()->withErrors(['cancel' => $e->getMessage()]);
+        }
 
         return redirect()
             ->route('disbursements.dvs.show', $dv)

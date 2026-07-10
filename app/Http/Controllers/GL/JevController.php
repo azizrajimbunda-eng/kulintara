@@ -134,6 +134,7 @@ class JevController extends Controller
     public function edit(JournalEntryVoucher $jev): Response
     {
         abort_unless($jev->status === 'draft', 403, 'Only draft JEVs can be edited.');
+        $this->assertNotSystemGenerated($jev);
 
         $jev->load('lines');
 
@@ -160,6 +161,7 @@ class JevController extends Controller
     public function update(UpdateJevRequest $request, JournalEntryVoucher $jev): RedirectResponse
     {
         abort_unless($jev->status === 'draft', 403, 'Only draft JEVs can be updated.');
+        $this->assertNotSystemGenerated($jev);
 
         $data = $request->validated();
         $lines = $request->lines();
@@ -185,6 +187,7 @@ class JevController extends Controller
     public function destroy(JournalEntryVoucher $jev): RedirectResponse
     {
         abort_unless($jev->status === 'draft', 403, 'Only draft JEVs can be deleted.');
+        $this->assertNotSystemGenerated($jev);
 
         DB::transaction(function () use ($jev): void {
             $jev->lines()->delete();
@@ -238,6 +241,20 @@ class JevController extends Controller
             'totalDebit' => $totalDebit,
             'totalCredit' => $totalCredit,
         ]);
+    }
+
+    /**
+     * JEVs drafted from a source document (DV payment, OR collection,
+     * deposit) must stay in sync with that document — they may only be
+     * posted or managed through the document's own workflow.
+     */
+    private function assertNotSystemGenerated(JournalEntryVoucher $jev): void
+    {
+        abort_if(
+            $jev->reference_type !== null,
+            403,
+            'This JEV was generated from a source document and can only be managed through that document.'
+        );
     }
 
     /**

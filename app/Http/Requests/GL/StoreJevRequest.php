@@ -32,8 +32,8 @@ class StoreJevRequest extends FormRequest
                 'integer',
                 Rule::exists('accounts', 'id')->where('is_active', true)->where('is_postable', true),
             ],
-            'lines.*.debit' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
-            'lines.*.credit' => ['nullable', 'numeric', 'min:0', 'max:9999999999999.99'],
+            'lines.*.debit' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'lines.*.credit' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
             'lines.*.particulars' => ['nullable', 'string', 'max:255'],
         ];
     }
@@ -75,7 +75,14 @@ class StoreJevRequest extends FormRequest
                     $credit = self::normalizeAmount(is_array($line) ? ($line['credit'] ?? null) : null);
 
                     if ($debit === null || $credit === null) {
-                        $linesUsable = false; // numeric rules already flag this
+                        // The decimal rule normally rejects these first, but
+                        // never let an unrepresentable amount pass silently —
+                        // lines() would coerce it to 0.00.
+                        $validator->errors()->add(
+                            'lines.'.$index.'.'.($debit === null ? 'debit' : 'credit'),
+                            'Amounts must be plain decimal numbers with up to two decimal places.'
+                        );
+                        $linesUsable = false;
 
                         continue;
                     }

@@ -41,4 +41,11 @@ class UpdateDvRequest extends StoreDvRequest
 
         return $rules;
     }
+
+    protected function currentDvId(): ?int
+    {
+        $dv = $this->route('dv');
+
+        return $dv instanceof DisbursementVoucher ? $dv->id : null;
+    }
 }

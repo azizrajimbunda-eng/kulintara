@@ -141,13 +141,61 @@ it('prevents a soft-deleted user from logging in', function () {
     $this->assertGuest();
 });
 
-it('excludes soft-deleted users from the index', function () {
+it('lists soft-deleted users as deactivated so they can be restored', function () {
     $admin = um_admin();
     $trashed = User::factory()->create(['name' => 'Ghost User']);
     $trashed->delete();
 
     $this->actingAs($admin)
-        ->get('/admin/users')
+        ->get('/admin/users?search=Ghost')
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->has('users.data', 1));
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('users.data', 1)
+            ->where('users.data.0.name', 'Ghost User')
+            ->where('users.data.0.deactivated', true));
+});
+
+it('restores a deactivated user', function () {
+    $admin = um_admin();
+    $user = User::factory()->create();
+    $user->delete();
+
+    $this->actingAs($admin)
+        ->post("/admin/users/{$user->id}/restore")
+        ->assertRedirect('/admin/users');
+
+    expect(User::find($user->id))->not->toBeNull()
+        ->and(User::find($user->id)->trashed())->toBeFalse();
+});
+
+it('blocks changing your own role', function () {
+    $admin = um_admin();
+
+    $this->actingAs($admin)
+        ->from('/admin/users/'.$admin->id.'/edit')
+        ->put("/admin/users/{$admin->id}", [
+            'name' => $admin->name,
+            'email' => $admin->email,
+            'role' => 'viewer',
+            'password' => null,
+        ])
+        ->assertSessionHasErrors('role');
+
+    expect($admin->refresh()->role)->toBe('admin');
+});
+
+it('allows updating your own name without touching the role', function () {
+    $admin = um_admin();
+
+    $this->actingAs($admin)
+        ->put("/admin/users/{$admin->id}", [
+            'name' => 'Renamed Admin',
+            'email' => $admin->email,
+            'role' => 'admin',
+            'password' => null,
+        ])
+        ->assertRedirect('/admin/users');
+
+    expect($admin->refresh()->name)->toBe('Renamed Admin')
+        ->and($admin->role)->toBe('admin');
 });

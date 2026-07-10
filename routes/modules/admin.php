@@ -18,6 +18,10 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::resource('users', UserController::class)
             ->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
 
+        Route::post('users/{user}/restore', [UserController::class, 'restore'])
+            ->withTrashed()
+            ->name('users.restore');
+
         Route::resource('accounts', AccountController::class)
             ->only(['index', 'create', 'store', 'edit', 'update']);
 

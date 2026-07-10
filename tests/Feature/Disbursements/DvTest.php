@@ -387,3 +387,73 @@ it('renders the printable dv view', function () {
         ->assertSee($dv->dv_no)
         ->assertSee($payee->name);
 });
+
+/**
+ * An obligated ORS for guard tests around the obligation balance.
+ */
+function dv_obligatedOrs(FundCluster $fc, Payee $payee, User $user, string $total = '10000.00'): \App\Models\ObligationRequest
+{
+    static $counter = 0;
+    $counter++;
+
+    return \App\Models\ObligationRequest::create([
+        'ors_no' => sprintf('%s-2026-8%04d', $fc->code, $counter),
+        'fund_cluster_id' => $fc->id,
+        'date' => '2026-07-01',
+        'payee_id' => $payee->id,
+        'particulars' => 'Test obligation',
+        'status' => 'obligated',
+        'total_amount' => $total,
+        'requested_by' => $user->id,
+    ]);
+}
+
+it('rejects a dv whose gross exceeds the remaining obligation balance', function () {
+    ['fc' => $fc, 'payee' => $payee, 'expense' => $expense, 'bir' => $bir, 'accountant' => $accountant] = dv_baseData();
+    $ors = dv_obligatedOrs($fc, $payee, $accountant, '10000.00');
+
+    dv_makeDv($fc, $payee, $expense, [
+        'obligation_request_id' => $ors->id,
+        'gross_amount' => '8000.00',
+        'net_amount' => '8000.00',
+    ]);
+
+    $payload = dv_payload($fc, $payee, $expense, $bir, [
+        'obligation_request_id' => $ors->id,
+        'lines' => [['account_id' => $expense->id, 'amount' => '2500.00']],
+        'deductions' => [],
+    ]);
+
+    $this->actingAs($accountant)
+        ->post('/disbursements/dvs', $payload)
+        ->assertSessionHasErrors('obligation_request_id');
+
+    // Within the remaining 2,000.00 it goes through.
+    $payload['lines'] = [['account_id' => $expense->id, 'amount' => '2000.00']];
+
+    $this->actingAs($accountant)
+        ->post('/disbursements/dvs', $payload)
+        ->assertSessionHasNoErrors();
+});
+
+it('does not count cancelled dvs against the obligation balance', function () {
+    ['fc' => $fc, 'payee' => $payee, 'expense' => $expense, 'bir' => $bir, 'accountant' => $accountant] = dv_baseData();
+    $ors = dv_obligatedOrs($fc, $payee, $accountant, '10000.00');
+
+    dv_makeDv($fc, $payee, $expense, [
+        'obligation_request_id' => $ors->id,
+        'gross_amount' => '8000.00',
+        'net_amount' => '8000.00',
+        'status' => 'cancelled',
+    ]);
+
+    $payload = dv_payload($fc, $payee, $expense, $bir, [
+        'obligation_request_id' => $ors->id,
+        'lines' => [['account_id' => $expense->id, 'amount' => '9000.00']],
+        'deductions' => [],
+    ]);
+
+    $this->actingAs($accountant)
+        ->post('/disbursements/dvs', $payload)
+        ->assertSessionHasNoErrors();
+});

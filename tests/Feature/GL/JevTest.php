@@ -282,7 +282,7 @@ it('refuses to post into a closed accounting period', function () {
     expect($jev->refresh()->status)->toBe('draft');
 });
 
-it('reverses a posted jev into a mirror entry and voids the original', function () {
+it('reverses a posted jev into a mirror entry while the original stays posted', function () {
     $fundCluster = jev_fundCluster();
     $user = jev_accountant();
     $cash = jev_account('10101010');
@@ -300,8 +300,10 @@ it('reverses a posted jev into a mirror entry and voids the original', function 
 
     $reversal = JournalEntryVoucher::firstWhere('reversal_of_id', $jev->id);
 
+    // Mirror-only reversal: both entries stay posted so the pair nets to
+    // zero in every posted-only report and the audit trail is preserved.
     expect($reversal)->not->toBeNull()
-        ->and($jev->refresh()->status)->toBe('void')
+        ->and($jev->refresh()->status)->toBe('posted')
         ->and($reversal->status)->toBe('posted')
         ->and($reversal->journal_type)->toBe('GJ')
         ->and($reversal->particulars)->toBe("Reversal of {$jev->jev_no}: Encoding error");
@@ -314,6 +316,78 @@ it('reverses a posted jev into a mirror entry and voids the original', function 
         ->and((string) $lines[$cash->id]->debit)->toBe('0.00')
         ->and((string) $lines[$income->id]->debit)->toBe('2500.00')
         ->and((string) $lines[$income->id]->credit)->toBe('0.00');
+});
+
+it('nets reversed entries to zero on the trial balance', function () {
+    $fundCluster = jev_fundCluster();
+    $user = jev_accountant();
+    $cash = jev_account('10101010');
+    $income = jev_incomeAccount();
+    jev_period(now()->year, now()->month);
+
+    $jev = jev_draft($fundCluster, $user, [
+        ['account_id' => $cash->id, 'debit' => '2500.00'],
+        ['account_id' => $income->id, 'credit' => '2500.00'],
+    ]);
+
+    $this->actingAs($user)->post("/gl/jevs/{$jev->id}/post");
+    $this->actingAs($user)->post("/gl/jevs/{$jev->id}/reverse", ['reason' => 'Encoding error']);
+
+    $postedTotals = \App\Models\JournalEntryLine::query()
+        ->whereHas('journalEntryVoucher', fn ($query) => $query->where('status', 'posted'))
+        ->where('account_id', $cash->id)
+        ->get();
+
+    $net = '0.00';
+    foreach ($postedTotals as $line) {
+        $net = bcadd($net, bcsub((string) $line->debit, (string) $line->credit, 2), 2);
+    }
+
+    expect($net)->toBe('0.00');
+});
+
+it('refuses to reverse a jev twice', function () {
+    $fundCluster = jev_fundCluster();
+    $user = jev_accountant();
+    $cash = jev_account('10101010');
+    $income = jev_incomeAccount();
+    jev_period(now()->year, now()->month);
+
+    $jev = jev_draft($fundCluster, $user, [
+        ['account_id' => $cash->id, 'debit' => '100.00'],
+        ['account_id' => $income->id, 'credit' => '100.00'],
+    ]);
+
+    $this->actingAs($user)->post("/gl/jevs/{$jev->id}/post");
+    $this->actingAs($user)->post("/gl/jevs/{$jev->id}/reverse", ['reason' => 'First']);
+
+    $this->actingAs($user)
+        ->post("/gl/jevs/{$jev->id}/reverse", ['reason' => 'Second'])
+        ->assertSessionHasErrors('reverse');
+
+    expect(JournalEntryVoucher::where('reversal_of_id', $jev->id)->count())->toBe(1);
+});
+
+it('refuses to reverse a jev that documents a source transaction', function () {
+    $fundCluster = jev_fundCluster();
+    $user = jev_accountant();
+    $cash = jev_account('10101010');
+    $income = jev_incomeAccount();
+    jev_period(now()->year, now()->month);
+
+    $jev = jev_draft($fundCluster, $user, [
+        ['account_id' => $cash->id, 'debit' => '100.00'],
+        ['account_id' => $income->id, 'credit' => '100.00'],
+    ]);
+    $jev->forceFill(['reference_type' => 'disbursement_voucher', 'reference_id' => 1])->save();
+
+    $this->actingAs($user)->post("/gl/jevs/{$jev->id}/post");
+
+    $this->actingAs($user)
+        ->post("/gl/jevs/{$jev->id}/reverse", ['reason' => 'Nope'])
+        ->assertSessionHasErrors('reverse');
+
+    expect(JournalEntryVoucher::where('reversal_of_id', $jev->id)->exists())->toBeFalse();
 });
 
 it('requires a reason to reverse a jev', function () {

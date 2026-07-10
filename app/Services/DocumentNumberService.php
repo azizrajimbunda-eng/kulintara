@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\DocumentSequence;
 use App\Models\FundCluster;
 use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class DocumentNumberService
@@ -42,29 +43,30 @@ class DocumentNumberService
         }
 
         $year = (int) $date->format('Y');
-        $month = in_array($docType, self::PER_MONTH, true) ? (int) $date->format('n') : null;
+        // Per-year sequences store month 0 (not NULL): SQL treats NULLs as
+        // distinct, so a NULL month would let the unique index admit
+        // duplicate counter rows.
+        $month = in_array($docType, self::PER_MONTH, true) ? (int) $date->format('n') : 0;
 
         return DB::transaction(function () use ($docType, $fundCluster, $year, $month): string {
-            $sequence = DocumentSequence::query()
-                ->where('doc_type', $docType)
-                ->where('fund_cluster_id', $fundCluster->id)
-                ->where('year', $year)
-                ->when(
-                    $month === null,
-                    fn ($query) => $query->whereNull('month'),
-                    fn ($query) => $query->where('month', $month),
-                )
-                ->lockForUpdate()
-                ->first();
+            $keys = [
+                'doc_type' => $docType,
+                'fund_cluster_id' => $fundCluster->id,
+                'year' => $year,
+                'month' => $month,
+            ];
+
+            $sequence = DocumentSequence::query()->where($keys)->lockForUpdate()->first();
 
             if ($sequence === null) {
-                $sequence = DocumentSequence::create([
-                    'doc_type' => $docType,
-                    'fund_cluster_id' => $fundCluster->id,
-                    'year' => $year,
-                    'month' => $month,
-                    'last_no' => 0,
-                ]);
+                // lockForUpdate() on a missing row locks nothing, so two
+                // concurrent first allocations can both reach this create();
+                // the loser hits the unique index and re-reads under lock.
+                try {
+                    $sequence = DocumentSequence::create([...$keys, 'last_no' => 0]);
+                } catch (UniqueConstraintViolationException) {
+                    $sequence = DocumentSequence::query()->where($keys)->lockForUpdate()->firstOrFail();
+                }
             }
 
             $sequence->last_no += 1;

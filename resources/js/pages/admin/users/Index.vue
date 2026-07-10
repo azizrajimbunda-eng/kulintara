@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2, Users } from 'lucide-vue-next';
+import { Pencil, Plus, RotateCcw, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 interface UserRow {
@@ -12,6 +12,7 @@ interface UserRow {
     name: string;
     email: string;
     role: string;
+    deactivated: boolean;
 }
 
 interface PaginationLink {
@@ -76,6 +77,10 @@ const destroy = (user: UserRow) => {
         router.delete(`/admin/users/${user.id}`, { preserveScroll: true });
     }
 };
+
+const restore = (user: UserRow) => {
+    router.post(`/admin/users/${user.id}/restore`, {}, { preserveScroll: true });
+};
 </script>
 
 <template>
@@ -128,29 +133,46 @@ const destroy = (user: UserRow) => {
                                 </div>
                             </td>
                         </tr>
-                        <tr v-for="user in users.data" :key="user.id" class="border-b last:border-0 hover:bg-muted/30">
+                        <tr
+                            v-for="user in users.data"
+                            :key="user.id"
+                            class="border-b last:border-0 hover:bg-muted/30"
+                            :class="{ 'opacity-60': user.deactivated }"
+                        >
                             <td class="px-4 py-3 font-medium">{{ user.name }}</td>
                             <td class="px-4 py-3 text-muted-foreground">{{ user.email }}</td>
                             <td class="px-4 py-3">
                                 <span class="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">{{ roleLabel(user.role) }}</span>
+                                <span
+                                    v-if="user.deactivated"
+                                    class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
+                                >
+                                    Deactivated
+                                </span>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-end gap-1">
-                                    <Button as-child variant="ghost" size="icon" title="Edit">
-                                        <Link :href="`/admin/users/${user.id}/edit`">
-                                            <Pencil class="h-4 w-4" />
-                                        </Link>
+                                    <Button v-if="user.deactivated" variant="ghost" size="sm" title="Reactivate" @click="restore(user)">
+                                        <RotateCcw class="h-4 w-4" />
+                                        Reactivate
                                     </Button>
-                                    <Button
-                                        v-if="user.id !== authUserId"
-                                        variant="ghost"
-                                        size="icon"
-                                        title="Deactivate"
-                                        class="text-red-600 hover:text-red-700"
-                                        @click="destroy(user)"
-                                    >
-                                        <Trash2 class="h-4 w-4" />
-                                    </Button>
+                                    <template v-else>
+                                        <Button as-child variant="ghost" size="icon" title="Edit">
+                                            <Link :href="`/admin/users/${user.id}/edit`">
+                                                <Pencil class="h-4 w-4" />
+                                            </Link>
+                                        </Button>
+                                        <Button
+                                            v-if="user.id !== authUserId"
+                                            variant="ghost"
+                                            size="icon"
+                                            title="Deactivate"
+                                            class="text-red-600 hover:text-red-700"
+                                            @click="destroy(user)"
+                                        >
+                                            <Trash2 class="h-4 w-4" />
+                                        </Button>
+                                    </template>
                                 </div>
                             </td>
                         </tr>
