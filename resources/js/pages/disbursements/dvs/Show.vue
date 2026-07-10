@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -113,8 +114,6 @@ const actionError = computed(() => {
     const errors = (page.props.errors ?? {}) as Record<string, string>;
     return errors.cancel;
 });
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const statusClasses: Record<string, string> = {
     draft: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',

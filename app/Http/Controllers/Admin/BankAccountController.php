@@ -93,9 +93,7 @@ class BankAccountController extends Controller
                 ->get(['id', 'code', 'name']),
             'glAccounts' => Account::query()
                 ->where('account_group', 'asset')
-                ->where('is_postable', true)
-                ->where('is_active', true)
-                ->orderBy('code')
+                ->postable()
                 ->get(['id', 'code', 'title']),
         ];
     }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -104,8 +105,6 @@ const orsOptions = computed(() =>
 );
 
 const fundCluster = computed(() => props.fundClusters.find((fc) => fc.id === props.dv.fund_cluster_id));
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const gross = computed(() => form.lines.reduce((sum, line) => sum + (Number(line.amount) || 0), 0));
 const totalDeductions = computed(() => form.deductions.reduce((sum, d) => sum + (Number(d.amount) || 0), 0));

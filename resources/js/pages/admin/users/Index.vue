@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Pencil, Plus, RotateCcw, Trash2, Users } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -13,20 +13,6 @@ interface UserRow {
     email: string;
     role: string;
     deactivated: boolean;
-}
-
-interface PaginationLink {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface Paginated<T> {
-    data: T[];
-    links: PaginationLink[];
-    from: number | null;
-    to: number | null;
-    total: number;
 }
 
 interface RoleOption {

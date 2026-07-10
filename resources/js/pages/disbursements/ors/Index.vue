@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { type BreadcrumbItem, type Paginated } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { FileText, Plus, Search } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 interface FundCluster {
     id: number;
@@ -24,20 +25,6 @@ interface OrsRow {
     fund_cluster: { id: number; code: string; name: string } | null;
 }
 
-interface PaginationLink {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface Paginated<T> {
-    data: T[];
-    links: PaginationLink[];
-    from: number | null;
-    to: number | null;
-    total: number;
-}
-
 interface Filters {
     fund_cluster_id: string;
     status: string;
@@ -50,7 +37,6 @@ const props = defineProps<{
     orsList: Paginated<OrsRow>;
     fundClusters: FundCluster[];
     filters: Filters;
-    flash?: { success?: string | null };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -58,9 +44,14 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Obligation Requests', href: '/disbursements/ors' },
 ];
 
-const filters = ref<Filters>({ ...props.filters });
+const page = usePage();
 
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
+const flashSuccess = computed(() => {
+    const flash = (page.props as Record<string, unknown>).flash as { success?: string } | undefined;
+    return flash?.success;
+});
+
+const filters = ref<Filters>({ ...props.filters });
 
 const applyFilters = () => {
     router.get('/disbursements/ors', { ...filters.value }, { preserveState: true, replace: true });
@@ -94,10 +85,10 @@ const formatDate = (value: string) =>
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div
-                v-if="flash?.success"
+                v-if="flashSuccess"
                 class="rounded-md border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-300"
             >
-                {{ flash.success }}
+                {{ flashSuccess }}
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,8 +38,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Deposits', href: '/collections/deposits' },
     { title: 'New', href: '/collections/deposits/create' },
 ];
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const form = useForm<{
     bank_account_id: string;

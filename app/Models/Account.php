@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,6 +39,15 @@ class Account extends Model
             'is_postable' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Active, postable accounts ordered by code — the set eligible to be
+     * charged on a JEV/ORS/DV/OR line.
+     */
+    public function scopePostable(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->where('is_postable', true)->orderBy('code');
     }
 
     public function journalEntryLines(): HasMany

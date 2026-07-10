@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
@@ -74,8 +75,6 @@ const journalType = ref<string>(props.filters.journal_type);
 const fundClusterId = ref<number | null>(props.filters.fund_cluster_id);
 const year = ref<number>(props.filters.year);
 const month = ref<number>(props.filters.month);
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const selectClass =
     'h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';

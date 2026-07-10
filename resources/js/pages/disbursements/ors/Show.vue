@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -32,7 +33,6 @@ interface Ors {
 
 const props = defineProps<{
     ors: Ors;
-    flash?: { success?: string | null };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -47,7 +47,10 @@ const actionError = computed(() => {
     return errors.cancel;
 });
 
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
+const flashSuccess = computed(() => {
+    const flash = (page.props as Record<string, unknown>).flash as { success?: string } | undefined;
+    return flash?.success;
+});
 
 const formatDate = (value: string) =>
     new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
@@ -95,10 +98,10 @@ const destroyOrs = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div
-                v-if="flash?.success"
+                v-if="flashSuccess"
                 class="rounded-md border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-300"
             >
-                {{ flash.success }}
+                {{ flashSuccess }}
             </div>
 
             <div

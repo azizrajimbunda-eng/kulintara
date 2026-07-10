@@ -56,7 +56,6 @@ class OrsController extends Controller
             'orsList' => $orsList,
             'fundClusters' => FundCluster::query()->orderBy('code')->get(['id', 'code', 'name']),
             'filters' => $filters,
-            'flash' => ['success' => session('success')],
         ]);
     }
 
@@ -68,11 +67,7 @@ class OrsController extends Controller
         return Inertia::render('disbursements/ors/Create', [
             'fundClusters' => FundCluster::query()->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']),
             'payees' => Payee::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'address']),
-            'accounts' => Account::query()
-                ->where('is_active', true)
-                ->where('is_postable', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'title']),
+            'accounts' => Account::postable()->get(['id', 'code', 'title']),
         ]);
     }
 
@@ -128,7 +123,6 @@ class OrsController extends Controller
 
         return Inertia::render('disbursements/ors/Show', [
             'ors' => $ors,
-            'flash' => ['success' => session('success')],
         ]);
     }
 
@@ -145,11 +139,7 @@ class OrsController extends Controller
             'ors' => $ors,
             'fundClusters' => FundCluster::query()->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']),
             'payees' => Payee::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'address']),
-            'accounts' => Account::query()
-                ->where('is_active', true)
-                ->where('is_postable', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'title']),
+            'accounts' => Account::postable()->get(['id', 'code', 'title']),
         ]);
     }
 

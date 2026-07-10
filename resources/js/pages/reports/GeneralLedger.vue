@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -61,8 +62,6 @@ const fundClusterId = ref<number | null>(props.filters.fund_cluster_id);
 const dateFrom = ref<string>(props.filters.date_from);
 const dateTo = ref<string>(props.filters.date_to);
 const accountSearch = ref<string>('');
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const selectClass =
     'h-10 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';

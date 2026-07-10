@@ -300,11 +300,7 @@ class DvController extends Controller
         return [
             'fundClusters' => FundCluster::query()->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']),
             'payees' => Payee::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'tin']),
-            'accounts' => Account::query()
-                ->where('is_postable', true)
-                ->where('is_active', true)
-                ->orderBy('code')
-                ->get(['id', 'code', 'title']),
+            'accounts' => Account::postable()->get(['id', 'code', 'title']),
             'obligationRequests' => ObligationRequest::query()
                 ->where('status', 'obligated')
                 ->orderByDesc('date')

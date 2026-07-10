@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,8 +32,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Official Receipts', href: '/collections/ors' },
     { title: 'Issue', href: '/collections/ors/create' },
 ];
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 interface LineInput {
     account_id: string;

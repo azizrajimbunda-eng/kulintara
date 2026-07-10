@@ -65,9 +65,7 @@ class OfficialReceiptController extends Controller
                 ->get(['id', 'code', 'name']),
             'accounts' => Account::query()
                 ->whereIn('account_group', ['income', 'liability'])
-                ->where('is_postable', true)
-                ->where('is_active', true)
-                ->orderBy('code')
+                ->postable()
                 ->get(['id', 'code', 'title']),
         ]);
     }

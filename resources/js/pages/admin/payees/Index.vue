@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Contact, Pencil, Plus } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -13,20 +13,6 @@ interface PayeeRow {
     tin: string | null;
     type: string;
     is_active: boolean;
-}
-
-interface PaginationLink {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface Paginated<T> {
-    data: T[];
-    links: PaginationLink[];
-    from: number | null;
-    to: number | null;
-    total: number;
 }
 
 const props = defineProps<{

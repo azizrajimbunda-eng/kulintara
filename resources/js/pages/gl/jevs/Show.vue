@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -64,7 +65,6 @@ const flashSuccess = computed(() => {
     return flash?.success;
 });
 
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 const amount = (v: string) => (+v > 0 ? peso(v) : '');
 
 const journalTypes: Record<string, string> = {

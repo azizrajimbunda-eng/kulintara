@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Plus, ReceiptText, Search } from 'lucide-vue-next';
 import { ref } from 'vue';
@@ -27,20 +28,6 @@ interface ReceiptRow {
     deposit: { id: number; deposit_no: string } | null;
 }
 
-interface PaginationLink {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface Paginated<T> {
-    data: T[];
-    links: PaginationLink[];
-    from: number | null;
-    to: number | null;
-    total: number;
-}
-
 interface Filters {
     fund_cluster_id?: string | number | null;
     status?: string | null;
@@ -60,8 +47,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Collections', href: '/collections/ors' },
     { title: 'Official Receipts', href: '/collections/ors' },
 ];
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const fundClusterId = ref(props.filters.fund_cluster_id ? String(props.filters.fund_cluster_id) : '');
 const status = ref(props.filters.status ?? '');

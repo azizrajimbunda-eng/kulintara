@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
@@ -47,8 +48,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Deposits', href: '/collections/deposits' },
     { title: props.deposit.deposit_no, href: `/collections/deposits/${props.deposit.id}` },
 ];
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const isDraft = computed(() => props.deposit.status === 'draft');
 

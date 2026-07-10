@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -48,8 +49,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Collections', href: '/collections/ors' },
     { title: 'Report of Collections and Deposits', href: '/collections/rcd' },
 ];
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const dateFrom = ref(props.filters.date_from);
 const dateTo = ref(props.filters.date_to);

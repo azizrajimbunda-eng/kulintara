@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,8 +67,6 @@ const totalCredit = computed(() => form.lines.reduce((sum, line) => sum + (parse
 const balanced = computed(
     () => totalDebit.value > 0 && Math.round(totalDebit.value * 100) === Math.round(totalCredit.value * 100),
 );
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const err = (key: string): string | undefined => (form.errors as Record<string, string>)[key];
 

@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { FileText, Plus, Printer } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -32,20 +33,6 @@ interface DvRow {
     payee: PayeeRef | null;
 }
 
-interface PaginationLink {
-    url: string | null;
-    label: string;
-    active: boolean;
-}
-
-interface Paginated<T> {
-    data: T[];
-    links: PaginationLink[];
-    total: number;
-    from: number | null;
-    to: number | null;
-}
-
 interface Filters {
     fund_cluster_id: string | number | null;
     status: string | null;
@@ -69,8 +56,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 const page = usePage();
 const role = computed(() => (page.props.auth as { user?: { role?: string } } | undefined)?.user?.role ?? '');
 const canManage = computed(() => ['admin', 'accountant'].includes(role.value));
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const fundClusterId = ref(props.filters.fund_cluster_id ? String(props.filters.fund_cluster_id) : '');
 const status = ref(props.filters.status ?? '');

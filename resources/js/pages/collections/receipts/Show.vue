@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
@@ -48,8 +49,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Official Receipts', href: '/collections/ors' },
     { title: props.receipt.or_no, href: `/collections/ors/${props.receipt.id}` },
 ];
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const canCancel = computed(() => props.receipt.status === 'issued' && props.receipt.deposit_id === null);
 

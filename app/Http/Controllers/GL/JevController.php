@@ -290,11 +290,7 @@ class JevController extends Controller
 
     private function postableAccounts()
     {
-        return Account::query()
-            ->where('is_active', true)
-            ->where('is_postable', true)
-            ->orderBy('code')
-            ->get(['id', 'code', 'title']);
+        return Account::postable()->get(['id', 'code', 'title']);
     }
 
     private function activeFundClusters()

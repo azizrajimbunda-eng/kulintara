@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -74,8 +75,6 @@ const form = useForm({
         amount: String(line.amount),
     })) as { account_id: string; amount: string }[],
 });
-
-const peso = (v: number | string) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v);
 
 const totalAmount = computed(() =>
     form.lines.reduce((sum, line) => sum + (Number.isFinite(+line.amount) ? +line.amount : 0), 0),

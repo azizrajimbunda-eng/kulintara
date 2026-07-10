@@ -19,17 +19,19 @@ class DashboardController extends Controller
         $startOfMonth = now()->startOfMonth();
         $endOfMonth = now()->endOfMonth();
 
-        $collectionsThisMonth = OfficialReceipt::query()
-            ->where('status', 'issued')
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->pluck('total_amount')
-            ->reduce(fn (string $carry, $amount): string => bcadd($carry, (string) $amount, 2), '0.00');
+        $collectionsThisMonth = Decimal::fromAggregate(
+            OfficialReceipt::query()
+                ->where('status', 'issued')
+                ->whereBetween('date', [$startOfMonth, $endOfMonth])
+                ->sum('total_amount')
+        );
 
-        $disbursementsThisMonth = DisbursementVoucher::query()
-            ->where('status', 'paid')
-            ->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
-            ->pluck('net_amount')
-            ->reduce(fn (string $carry, $amount): string => bcadd($carry, (string) $amount, 2), '0.00');
+        $disbursementsThisMonth = Decimal::fromAggregate(
+            DisbursementVoucher::query()
+                ->where('status', 'paid')
+                ->whereBetween('payment_date', [$startOfMonth, $endOfMonth])
+                ->sum('net_amount')
+        );
 
         $cashTotals = DB::table('journal_entry_lines')
             ->join('journal_entry_vouchers', 'journal_entry_vouchers.id', '=', 'journal_entry_lines.journal_entry_voucher_id')
