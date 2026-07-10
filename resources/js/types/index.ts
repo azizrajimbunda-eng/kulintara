@@ -16,6 +16,8 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export type UserRole = 'admin' | 'accountant' | 'cashier' | 'budget_officer' | 'viewer';
+
 export interface SharedData {
     name: string;
     quote: { message: string; author: string };
@@ -34,6 +36,7 @@ export interface User {
     name: string;
     email: string;
     avatar?: string;
+    role: UserRole;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

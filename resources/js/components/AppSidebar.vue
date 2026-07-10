@@ -3,8 +3,9 @@ import NavFooter from '@/components/NavFooter.vue';
 import NavGroup from '@/components/NavGroup.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
+import { type NavItem, type SharedData, type UserRole } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import {
     Banknote,
     BookOpen,
@@ -25,33 +26,38 @@ import {
 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
-interface NavGroupItem {
-    label: string;
-    items: NavItem[];
+interface RoleScopedNavItem extends NavItem {
+    /** Roles allowed to see this item, mirroring its route's `role:` middleware. Omit for all roles. */
+    roles?: UserRole[];
 }
 
-const navGroups: NavGroupItem[] = [
+interface NavGroupItem {
+    label: string;
+    items: RoleScopedNavItem[];
+}
+
+const allNavGroups: NavGroupItem[] = [
     {
         label: 'Overview',
         items: [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }],
     },
     {
         label: 'General Ledger',
-        items: [{ title: 'Journal Entry Vouchers', href: '/gl/jevs', icon: BookOpen }],
+        items: [{ title: 'Journal Entry Vouchers', href: '/gl/jevs', icon: BookOpen, roles: ['admin', 'accountant'] }],
     },
     {
         label: 'Disbursements',
         items: [
-            { title: 'Obligation Requests', href: '/disbursements/ors', icon: FileText },
-            { title: 'Disbursement Vouchers', href: '/disbursements/dvs', icon: Banknote },
+            { title: 'Obligation Requests', href: '/disbursements/ors', icon: FileText, roles: ['admin', 'accountant', 'budget_officer'] },
+            { title: 'Disbursement Vouchers', href: '/disbursements/dvs', icon: Banknote, roles: ['admin', 'accountant', 'cashier'] },
         ],
     },
     {
         label: 'Collections',
         items: [
-            { title: 'Official Receipts', href: '/collections/ors', icon: Receipt },
-            { title: 'Deposits', href: '/collections/deposits', icon: Landmark },
-            { title: 'Report of Collections', href: '/collections/rcd', icon: ClipboardList },
+            { title: 'Official Receipts', href: '/collections/ors', icon: Receipt, roles: ['admin', 'cashier', 'accountant'] },
+            { title: 'Deposits', href: '/collections/deposits', icon: Landmark, roles: ['admin', 'cashier', 'accountant'] },
+            { title: 'Report of Collections', href: '/collections/rcd', icon: ClipboardList, roles: ['admin', 'cashier', 'accountant'] },
         ],
     },
     {
@@ -65,15 +71,28 @@ const navGroups: NavGroupItem[] = [
     {
         label: 'Administration',
         items: [
-            { title: 'Agency Profile', href: '/admin/agency', icon: Building2 },
-            { title: 'Users', href: '/admin/users', icon: Users },
-            { title: 'Chart of Accounts', href: '/admin/accounts', icon: ListTree },
-            { title: 'Bank Accounts', href: '/admin/bank-accounts', icon: CreditCard },
-            { title: 'Payees', href: '/admin/payees', icon: Contact },
-            { title: 'Accounting Periods', href: '/admin/periods', icon: CalendarDays },
+            { title: 'Agency Profile', href: '/admin/agency', icon: Building2, roles: ['admin'] },
+            { title: 'Users', href: '/admin/users', icon: Users, roles: ['admin'] },
+            { title: 'Chart of Accounts', href: '/admin/accounts', icon: ListTree, roles: ['admin'] },
+            { title: 'Bank Accounts', href: '/admin/bank-accounts', icon: CreditCard, roles: ['admin'] },
+            { title: 'Payees', href: '/admin/payees', icon: Contact, roles: ['admin'] },
+            { title: 'Accounting Periods', href: '/admin/periods', icon: CalendarDays, roles: ['admin'] },
         ],
     },
 ];
+
+const page = usePage<SharedData>();
+
+const navGroups = computed<NavGroupItem[]>(() => {
+    const role = page.props.auth.user.role;
+
+    return allNavGroups
+        .map((group) => ({
+            label: group.label,
+            items: group.items.filter((item) => !item.roles || item.roles.includes(role)),
+        }))
+        .filter((group) => group.items.length > 0);
+});
 
 const footerNavItems: NavItem[] = [
     {
