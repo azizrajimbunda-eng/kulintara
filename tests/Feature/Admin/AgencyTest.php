@@ -17,8 +17,7 @@ it('creates the single agency profile row on first visit', function () {
             ->has('agency')
         );
 
-    expect(AgencyProfile::count())->toBe(1)
-        ->and(AgencyProfile::first()->id)->toBe(1);
+    expect(AgencyProfile::count())->toBe(1);
 });
 
 it('reuses the existing agency profile row', function () {
@@ -50,7 +49,6 @@ it('updates the agency profile and persists it', function () {
         ->assertRedirect('/admin/agency');
 
     $this->assertDatabaseHas('agency_profiles', [
-        'id' => 1,
         'agency_name' => 'Ministry of Finance, Budget and Management — BARMM',
         'agency_code' => 'MFBM',
         'head_of_agency' => 'Hon. Example Minister',

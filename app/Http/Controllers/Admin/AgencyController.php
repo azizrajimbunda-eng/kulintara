@@ -12,7 +12,7 @@ use Inertia\Response;
 class AgencyController extends Controller
 {
     /**
-     * Show the agency profile edit form (single row, id=1).
+     * Show the agency profile edit form (single row).
      */
     public function edit(): Response
     {
@@ -45,8 +45,11 @@ class AgencyController extends Controller
 
     private function agency(): AgencyProfile
     {
+        // Singleton row: match on no attributes so the first row wins
+        // regardless of its id (pinning id=1 would create a duplicate
+        // whenever the sequence has drifted, e.g. after a restore).
         return AgencyProfile::query()->firstOrCreate(
-            ['id' => 1],
+            [],
             ['agency_name' => 'Unnamed Agency'],
         );
     }

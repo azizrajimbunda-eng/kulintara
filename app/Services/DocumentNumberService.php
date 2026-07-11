@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\DocumentSequence;
 use App\Models\FundCluster;
 use Carbon\CarbonInterface;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class DocumentNumberService
@@ -56,18 +55,21 @@ class DocumentNumberService
                 'month' => $month,
             ];
 
-            $sequence = DocumentSequence::query()->where($keys)->lockForUpdate()->first();
+            // Ensure the counter row exists without ever raising a unique
+            // violation: lockForUpdate() on a missing row locks nothing, so
+            // two concurrent first allocations can both attempt the insert,
+            // and on Postgres a raised violation aborts the surrounding
+            // transaction (SQLSTATE 25P02), failing the losing request.
+            // insertOrIgnore (INSERT .. ON CONFLICT DO NOTHING / OR IGNORE)
+            // is race-safe and leaves the transaction healthy.
+            DocumentSequence::query()->insertOrIgnore([
+                ...$keys,
+                'last_no' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-            if ($sequence === null) {
-                // lockForUpdate() on a missing row locks nothing, so two
-                // concurrent first allocations can both reach this create();
-                // the loser hits the unique index and re-reads under lock.
-                try {
-                    $sequence = DocumentSequence::create([...$keys, 'last_no' => 0]);
-                } catch (UniqueConstraintViolationException) {
-                    $sequence = DocumentSequence::query()->where($keys)->lockForUpdate()->firstOrFail();
-                }
-            }
+            $sequence = DocumentSequence::query()->where($keys)->lockForUpdate()->firstOrFail();
 
             $sequence->last_no += 1;
             $sequence->save();

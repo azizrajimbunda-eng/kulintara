@@ -42,12 +42,22 @@ Unified Accounts Code Structure (UACS), and standard COA document flows
 
 ## Running the demo locally
 
+Requires PHP 8.3+, Node, and PostgreSQL (any recent version).
+
 ```bash
 composer install && npm install
 cp .env.example .env && php artisan key:generate
+createdb barmm_uas   # then set DB_USERNAME in .env to your Postgres role
 php artisan migrate:fresh --seed
 composer run dev
 ```
+
+On a Homebrew Postgres install the role is your macOS username; on most
+Linux/packaged installs it is `postgres` (the `.env.example` default).
+SQLite also still works for a throwaway demo: set `DB_CONNECTION=sqlite`
+and remove the other `DB_*` lines (the test suite runs on in-memory
+SQLite by default, and against Postgres when the `DB_*` variables are
+exported, e.g. `DB_CONNECTION=pgsql DB_DATABASE=barmm_uas_test php artisan test`).
 
 Then open http://127.0.0.1:8000 and log in with one of the seeded demo
 accounts (password is `password` for all):
