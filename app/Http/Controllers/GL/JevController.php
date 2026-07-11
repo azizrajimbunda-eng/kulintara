@@ -39,8 +39,8 @@ class JevController extends Controller
             ->when($filters['to'] ?? null, fn ($query, $value) => $query->whereDate('date', '<=', $value))
             ->when($filters['search'] ?? null, fn ($query, $value) => $query->where(
                 fn ($query) => $query
-                    ->where('jev_no', 'like', "%{$value}%")
-                    ->orWhere('particulars', 'like', "%{$value}%")
+                    ->whereLike('jev_no', "%{$value}%")
+                    ->orWhereLike('particulars', "%{$value}%")
             ))
             ->orderByDesc('date')
             ->orderByDesc('id')

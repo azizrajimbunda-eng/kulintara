@@ -24,8 +24,8 @@ class PayeeController extends Controller
         $payees = Payee::query()
             ->when($filters['search'] !== '', function ($query) use ($filters) {
                 $query->where(function ($query) use ($filters) {
-                    $query->where('name', 'like', "%{$filters['search']}%")
-                        ->orWhere('tin', 'like', "%{$filters['search']}%");
+                    $query->whereLike('name', "%{$filters['search']}%")
+                        ->orWhereLike('tin', "%{$filters['search']}%");
                 });
             })
             ->when($filters['type'] !== '', fn ($query) => $query->where('type', $filters['type']))

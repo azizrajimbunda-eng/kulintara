@@ -44,9 +44,9 @@ class DvController extends Controller
             ->when($filters['date_to'], fn ($query, $value) => $query->whereDate('date', '<=', $value))
             ->when($filters['search'], function ($query, $value) {
                 $query->where(function ($query) use ($value) {
-                    $query->where('dv_no', 'like', "%{$value}%")
-                        ->orWhere('particulars', 'like', "%{$value}%")
-                        ->orWhereHas('payee', fn ($query) => $query->where('name', 'like', "%{$value}%"));
+                    $query->whereLike('dv_no', "%{$value}%")
+                        ->orWhereLike('particulars', "%{$value}%")
+                        ->orWhereHas('payee', fn ($query) => $query->whereLike('name', "%{$value}%"));
                 });
             })
             ->orderByDesc('date')

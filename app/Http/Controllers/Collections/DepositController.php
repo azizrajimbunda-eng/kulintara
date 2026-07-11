@@ -37,8 +37,8 @@ class DepositController extends Controller
             ->when($filters['date_to'] ?? null, fn ($query, $value) => $query->whereDate('date', '<=', $value))
             ->when($filters['search'] ?? null, function ($query, $value) {
                 $query->where(function ($query) use ($value) {
-                    $query->where('deposit_no', 'like', "%{$value}%")
-                        ->orWhere('reference', 'like', "%{$value}%");
+                    $query->whereLike('deposit_no', "%{$value}%")
+                        ->orWhereLike('reference', "%{$value}%");
                 });
             })
             ->orderByDesc('date')

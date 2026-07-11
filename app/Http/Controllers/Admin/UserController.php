@@ -29,8 +29,8 @@ class UserController extends Controller
             ->withTrashed()
             ->when($filters['search'] !== '', function ($query) use ($filters) {
                 $query->where(function ($query) use ($filters) {
-                    $query->where('name', 'like', "%{$filters['search']}%")
-                        ->orWhere('email', 'like', "%{$filters['search']}%");
+                    $query->whereLike('name', "%{$filters['search']}%")
+                        ->orWhereLike('email', "%{$filters['search']}%");
                 });
             })
             ->when($filters['role'] !== '', fn ($query) => $query->where('role', $filters['role']))

@@ -41,8 +41,8 @@ class AccountController extends Controller
         $accounts = Account::query()
             ->when($filters['search'] !== '', function ($query) use ($filters) {
                 $query->where(function ($query) use ($filters) {
-                    $query->where('code', 'like', "%{$filters['search']}%")
-                        ->orWhere('title', 'like', "%{$filters['search']}%");
+                    $query->whereLike('code', "%{$filters['search']}%")
+                        ->orWhereLike('title', "%{$filters['search']}%");
                 });
             })
             ->when($filters['account_group'] !== '', fn ($query) => $query->where('account_group', $filters['account_group']))

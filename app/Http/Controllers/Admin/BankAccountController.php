@@ -26,9 +26,9 @@ class BankAccountController extends Controller
             ->with(['fundCluster:id,code,name', 'account:id,code,title'])
             ->when($filters['search'] !== '', function ($query) use ($filters) {
                 $query->where(function ($query) use ($filters) {
-                    $query->where('name', 'like', "%{$filters['search']}%")
-                        ->orWhere('bank_name', 'like', "%{$filters['search']}%")
-                        ->orWhere('account_no', 'like', "%{$filters['search']}%");
+                    $query->whereLike('name', "%{$filters['search']}%")
+                        ->orWhereLike('bank_name', "%{$filters['search']}%")
+                        ->orWhereLike('account_no', "%{$filters['search']}%");
                 });
             })
             ->when($filters['is_active'] !== '', fn ($query) => $query->where('is_active', $filters['is_active'] === '1'))

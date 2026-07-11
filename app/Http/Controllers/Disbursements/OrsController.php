@@ -42,9 +42,9 @@ class OrsController extends Controller
             ->when($filters['date_to'], fn ($query, $value) => $query->whereDate('date', '<=', $value))
             ->when($filters['search'], function ($query, $value) {
                 $query->where(function ($inner) use ($value) {
-                    $inner->where('ors_no', 'like', "%{$value}%")
-                        ->orWhere('particulars', 'like', "%{$value}%")
-                        ->orWhereHas('payee', fn ($payee) => $payee->where('name', 'like', "%{$value}%"));
+                    $inner->whereLike('ors_no', "%{$value}%")
+                        ->orWhereLike('particulars', "%{$value}%")
+                        ->orWhereHas('payee', fn ($payee) => $payee->whereLike('name', "%{$value}%"));
                 });
             })
             ->orderByDesc('date')

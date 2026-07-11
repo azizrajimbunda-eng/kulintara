@@ -40,8 +40,8 @@ class OfficialReceiptController extends Controller
             ->when($filters['date_to'] ?? null, fn ($query, $value) => $query->whereDate('date', '<=', $value))
             ->when($filters['search'] ?? null, function ($query, $value) {
                 $query->where(function ($query) use ($value) {
-                    $query->where('or_no', 'like', "%{$value}%")
-                        ->orWhere('payer_name', 'like', "%{$value}%");
+                    $query->whereLike('or_no', "%{$value}%")
+                        ->orWhereLike('payer_name', "%{$value}%");
                 });
             })
             ->orderByDesc('date')
