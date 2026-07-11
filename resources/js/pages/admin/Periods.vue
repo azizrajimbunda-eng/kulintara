@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { CalendarDays, LoaderCircle, Lock, LockOpen } from 'lucide-vue-next';
 import { computed } from 'vue';
 
@@ -25,9 +25,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin/periods' },
     { title: 'Accounting Periods', href: '/admin/periods' },
 ];
-
-const page = usePage();
-const flash = computed(() => (page.props as { flash?: { success?: string } }).flash?.success);
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -79,13 +76,6 @@ const addPeriod = () => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
-            <div
-                v-if="flash"
-                class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300"
-            >
-                {{ flash }}
-            </div>
-
             <Card class="max-w-xl">
                 <CardHeader>
                     <CardTitle>Open a period</CardTitle>

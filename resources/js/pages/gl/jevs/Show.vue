@@ -13,7 +13,7 @@ import {
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { CheckCircle2, LoaderCircle, Pencil, Printer, Send, Trash2, Undo2 } from 'lucide-vue-next';
+import { LoaderCircle, Pencil, Printer, Send, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface JevLine {
@@ -58,11 +58,6 @@ const page = usePage();
 const pageErrors = computed(() => {
     const errors = (page.props.errors ?? {}) as Record<string, string>;
     return ['post', 'reverse'].map((key) => errors[key]).filter(Boolean) as string[];
-});
-
-const flashSuccess = computed(() => {
-    const flash = (page.props as Record<string, unknown>).flash as { success?: string } | undefined;
-    return flash?.success;
 });
 
 const amount = (v: string) => (+v > 0 ? peso(v) : '');
@@ -114,13 +109,6 @@ const submitReverse = () => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div
-                v-if="flashSuccess"
-                class="flex items-center gap-2 rounded-md border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-300"
-            >
-                <CheckCircle2 class="h-4 w-4 shrink-0" />
-                {{ flashSuccess }}
-            </div>
             <div
                 v-for="(error, i) in pageErrors"
                 :key="i"

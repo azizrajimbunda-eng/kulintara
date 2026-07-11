@@ -6,9 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
-import { computed } from 'vue';
 
 interface Agency {
     id: number;
@@ -28,9 +27,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin/agency' },
     { title: 'Agency Profile', href: '/admin/agency' },
 ];
-
-const page = usePage();
-const flash = computed(() => (page.props as { flash?: { success?: string } }).flash?.success);
 
 const textareaClass =
     'flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
@@ -54,13 +50,6 @@ const submit = () => {
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
-            <div
-                v-if="flash"
-                class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300"
-            >
-                {{ flash }}
-            </div>
-
             <Card class="max-w-3xl">
                 <CardHeader>
                     <CardTitle>Agency Profile</CardTitle>

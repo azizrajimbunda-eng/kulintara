@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem, type Paginated } from '@/types';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { BookOpen, Pencil, Plus } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 
 interface AccountRow {
     id: number;
@@ -27,9 +27,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Admin', href: '/admin/accounts' },
     { title: 'Chart of Accounts', href: '/admin/accounts' },
 ];
-
-const page = usePage();
-const flash = computed(() => (page.props as { flash?: { success?: string } }).flash?.success);
 
 const selectClass =
     'flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
@@ -65,13 +62,6 @@ watch([accountGroup, isActive], applyFilters);
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
-            <div
-                v-if="flash"
-                class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300"
-            >
-                {{ flash }}
-            </div>
-
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <h1 class="text-xl font-semibold">Chart of Accounts</h1>
                 <Button as-child>
