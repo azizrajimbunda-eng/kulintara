@@ -64,7 +64,6 @@ const emptyLine = (): LineForm => ({ account_id: '', debit: '', credit: '', part
 const asInput = (value: string): string => (+value > 0 ? value : '');
 
 const form = useForm({
-    fund_cluster_id: props.jev.fund_cluster_id as number | '',
     date: props.jev.date,
     journal_type: props.jev.journal_type,
     particulars: props.jev.particulars,
@@ -77,6 +76,8 @@ const form = useForm({
         }),
     ),
 });
+
+const fundCluster = computed(() => props.fundClusters.find((fc) => fc.id === props.jev.fund_cluster_id));
 
 const addLine = () => form.lines.push(emptyLine());
 const removeLine = (index: number) => {
@@ -123,13 +124,9 @@ const selectClass =
 
             <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 md:grid-cols-4 dark:border-sidebar-border">
                 <div class="grid gap-2">
-                    <Label for="fund_cluster_id">Fund cluster</Label>
-                    <select id="fund_cluster_id" v-model="form.fund_cluster_id" :class="selectClass" disabled>
-                        <option value="" disabled>Select fund cluster</option>
-                        <option v-for="fc in fundClusters" :key="fc.id" :value="fc.id">{{ fc.code }} — {{ fc.name }}</option>
-                    </select>
+                    <Label>Fund cluster</Label>
+                    <Input :model-value="fundCluster ? `${fundCluster.code} — ${fundCluster.name}` : String(jev.fund_cluster_id)" disabled />
                     <p class="text-xs text-muted-foreground">Fixed after numbering.</p>
-                    <InputError :message="err('fund_cluster_id')" />
                 </div>
                 <div class="grid gap-2">
                     <Label for="date">Date</Label>

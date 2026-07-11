@@ -64,7 +64,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const form = useForm({
-    fund_cluster_id: String(props.ors.fund_cluster_id),
     date: props.ors.date ? props.ors.date.slice(0, 10) : '',
     payee_id: String(props.ors.payee_id),
     office: props.ors.office ?? '',
@@ -75,6 +74,8 @@ const form = useForm({
         amount: String(line.amount),
     })) as { account_id: string; amount: string }[],
 });
+
+const fundCluster = computed(() => props.fundClusters.find((fc) => fc.id === props.ors.fund_cluster_id));
 
 const totalAmount = computed(() =>
     form.lines.reduce((sum, line) => sum + (Number.isFinite(+line.amount) ? +line.amount : 0), 0),
@@ -115,18 +116,9 @@ const submit = () => {
                     </CardHeader>
                     <CardContent class="grid gap-4 md:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="fund_cluster_id">Fund Cluster</Label>
-                            <select
-                                id="fund_cluster_id"
-                                v-model="form.fund_cluster_id"
-                                disabled
-                                class="h-9 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
-                            >
-                                <option value="" disabled>Select fund cluster…</option>
-                                <option v-for="fc in fundClusters" :key="fc.id" :value="String(fc.id)">{{ fc.code }} — {{ fc.name }}</option>
-                            </select>
+                            <Label>Fund Cluster</Label>
+                            <Input :model-value="fundCluster ? `${fundCluster.code} — ${fundCluster.name}` : String(ors.fund_cluster_id)" disabled />
                             <p class="text-xs text-muted-foreground">Fixed after numbering.</p>
-                            <InputError :message="form.errors.fund_cluster_id" />
                         </div>
 
                         <div class="grid gap-2">
