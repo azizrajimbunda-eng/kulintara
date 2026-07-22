@@ -46,6 +46,13 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        // Inertia caches each visit's props in browser history so Back can
+        // restore a page without hitting the server. Those props are ledgers,
+        // trial balances and the user list, so on a shared workstation the
+        // next person could page back into them. Invalidating the session is
+        // not enough on its own — the history entries outlive it.
+        Inertia::clearHistory();
+
         return redirect('/');
     }
 }

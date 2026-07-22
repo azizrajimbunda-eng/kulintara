@@ -244,13 +244,21 @@ Controllers in `app/Http/Controllers/GL/`; FormRequests in `app/Http/Requests/GL
 ### 3.4 Reports — `routes/modules/reports.php` — prefix `/reports`
 - `GET /reports/trial-balance` → `TrialBalanceController@index`, page `reports/TrialBalance`
   (params: fund_cluster_id, as_of year+month; columns: account code/title, debit, credit;
-  totals row; only posted JEVs; + `/print` Blade `print.trial-balance`).
+  totals row; only posted JEVs; + `/print` Blade `print.trial-balance`, + `/csv`).
 - `GET /reports/journals` → `JournalController@index`, page `reports/Journals`
   (params: journal_type GJ|CRJ|CDJ|CkDJ, fund cluster, month — chronological posted JEVs
-  with lines; + `/print`).
+  with lines; + `/print`, + `/csv`).
 - `GET /reports/general-ledger` → `LedgerController@index`, page `reports/GeneralLedger`
   (params: account_id, fund cluster, date range — running-balance ledger of posted lines;
-  + `/print`).
+  + `/print`, + `/csv`; `/csv` 404s without an `account_id` rather than returning a
+  ledger of zeros).
+- **CSV exports** (`reports.*.csv`, `@csv` actions) reuse the same filter and build
+  helpers as `index`/`print` and stream through `App\Support\Csv`. Every export begins
+  with a **`Row Type`** column (`detail`, `total`, and `beginning`/`ending` for the
+  ledger) so a spreadsheet can filter to detail rows before summing — without it a
+  `SUM` over an amount column counts the totals row and reports double. Free-text
+  fields are neutralised against spreadsheet formula injection in `Csv`; do not bypass
+  it by writing CSV directly from a controller.
 
 ### 3.5 Admin — `routes/modules/admin.php` — prefix `/admin`, role:admin
 - `admin.agency` GET/PUT agency profile page `admin/Agency`.
@@ -279,10 +287,15 @@ links into modules. Use existing `Card` UI components; no chart libraries.
   the existing `Dashboard.vue`; shadcn-vue components from `@/components/ui/*`;
   icons `lucide-vue-next`; forms via `useForm` from `@inertiajs/vue3`; **literal URL
   strings** (`/gl/jevs`) or Ziggy `route()` — do **not** import wayfinder route helpers.
-- Define page-local TS interfaces in the page file; don't edit `resources/js/types/`.
+- Define page-local TS interfaces in the page file. Do not edit `resources/js/types/`
+  **except** for `SharedData`, which must match what `HandleInertiaRequests::share()`
+  actually sends — a prop added there without its type here fails `vue-tsc`.
 - Index pages: server-side pagination (`->paginate(15)->withQueryString()`), filter
-  controls, empty states. Currency formatting helper: local `const peso = (v) =>
-  new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(+v)`.
+  controls, empty states. Currency formatting: import the shared
+  `peso()` from `@/lib/utils` — do not redefine it per page.
+- Cross-cutting helpers live in `app/Support/` (`Decimal` for normalising SQL
+  aggregates before bcmath, `Csv` for streamed exports). Reach for one of these before
+  writing arithmetic or file-format code inline in a controller.
 - Controllers: FormRequest validation; transactions around multi-table writes;
   `abort_unless` for status guards; flash `->with('success', …)`.
 - Models: `app/Models/`, `$fillable`, casts (`date`, `decimal:2`), relationships both ways.

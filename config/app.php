@@ -24,12 +24,16 @@ return [
     | (section 13) requires that anyone who runs a MODIFIED version and lets
     | users interact with it over a network offer those users the source of
     | the version they are actually using. If you have modified this software,
-    | point this at your own repository, not the upstream one. Set it to null
-    | to hide the link.
+    | point this at your own repository, not the upstream one.
+    |
+    | There is deliberately no default. Defaulting to the upstream repository
+    | would make every unconfigured deployment advertise upstream's source as
+    | its own — a modified fork would then actively misstate its compliance
+    | rather than stay silent. Unset, the link simply does not render.
     |
     */
 
-    'source_url' => env('APP_SOURCE_URL', 'https://github.com/azizrajimbunda-eng/kulintara'),
+    'source_url' => env('APP_SOURCE_URL'),
 
     /*
     |--------------------------------------------------------------------------

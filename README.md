@@ -98,8 +98,11 @@ composer run dev
 
 On a Homebrew Postgres install the role is your macOS username; on most
 Linux/packaged installs it is `postgres` (the `.env.example` default).
-SQLite also still works for a throwaway demo: set `DB_CONNECTION=sqlite`
-and remove the other `DB_*` lines.
+
+Use PostgreSQL even for a throwaway look. SQLite has no real `DATE` type, so
+`date`-cast columns round-trip as `"Y-m-d 00:00:00"` and date-range filters
+silently drop same-day boundary rows — a demo on SQLite shows report totals
+that are quietly wrong, which is worse than not running at all.
 
 Then open http://127.0.0.1:8000 and log in with one of the seeded demo
 accounts (password is `password` for all):

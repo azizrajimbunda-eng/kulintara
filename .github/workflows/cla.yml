@@ -32,7 +32,12 @@ jobs:
           github.event_name == 'pull_request_target' ||
           contains(github.event.comment.body, 'I have read the CLA document and I hereby sign the CLA') ||
           github.event.comment.body == 'recheck'
-        uses: contributor-assistant/github-action@v2.6.1
+        # Pinned to a commit, not a tag. This job runs on pull_request_target
+        # with write access to contents, pull requests and actions, so it has
+        # the base repository's token while executing third-party code that a
+        # fork's pull request can trigger. A tag can be repointed; a SHA
+        # cannot. This is v2.6.1.
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:

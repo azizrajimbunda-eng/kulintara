@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
-import { Link } from '@inertiajs/vue3';
+import { type SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
 
 defineProps<{
     title?: string;
     description?: string;
 }>();
+
+// AGPL section 13 covers everyone interacting with the software over a
+// network, not only signed-in staff. The sidebar link reaches authenticated
+// users; these pages are the whole of what everyone else can see.
+const page = usePage<SharedData>();
 </script>
 
 <template>
@@ -26,6 +32,12 @@ defineProps<{
                 </div>
                 <slot />
             </div>
+
+            <p v-if="page.props.sourceUrl" class="mt-8 text-center text-xs text-muted-foreground">
+                <a :href="page.props.sourceUrl" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4 hover:text-foreground">
+                    Source code (AGPL)
+                </a>
+            </p>
         </div>
     </div>
 </template>

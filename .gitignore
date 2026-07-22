@@ -22,4 +22,9 @@ yarn-error.log
 /.vscode
 /.zed
 /.claude/settings.local.json
+# Claude Code materialises a full second copy of the project here. Kept out of
+# git by .git/info/exclude on the maintainer's machine, which is per-clone and
+# never committed — so without this line a contributor can commit the whole
+# duplicated tree, and the maintainer would not see it happen.
+/.claude/worktrees/
 .env.sqlite.bak
