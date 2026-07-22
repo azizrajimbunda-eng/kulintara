@@ -1,0 +1,69 @@
+Unified Accounting System — Demonstration Prototype
+Copyright (c) 2026 Aziz Rajim Bunda
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or (at your
+option) any later version. See the LICENSE file for the full text.
+
+This program is distributed WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See
+sections 15 and 16 of the GNU Affero General Public License for details.
+
+
+NON-AFFILIATION
+
+This software is an independent work. It is not an official system of, and
+is not endorsed, commissioned, or approved by, the Bangsamoro Autonomous
+Region in Muslim Mindanao (BARMM), the Commission on Audit (COA), or any
+other government agency or instrumentality of the Republic of the
+Philippines.
+
+References to "BARMM", "COA", the Government Accounting Manual (GAM), the
+Unified Accounts Code Structure (UACS), and related terms are used solely
+to describe the accounting framework this prototype models. They do not
+imply any affiliation with, or endorsement by, the bodies that publish
+them.
+
+
+REGULATORY STATUS — READ BEFORE DEPLOYING
+
+This software has NOT been evaluated or approved by the Commission on
+Audit. Under Philippine regulations, a government agency adopting a
+computerized accounting system must first secure the appropriate
+evaluation and approval from the COA.
+
+The GNU Affero General Public License grants you broad freedom to run,
+study, modify, and redistribute this software. It does not, and cannot,
+grant regulatory clearance. Securing COA evaluation and approval — and
+any other compliance obligation — rests entirely with the party deploying
+the software, not with the copyright holder.
+
+This is not a substitute for eNGAS or any other officially prescribed
+system.
+
+
+DEMONSTRATION DATA
+
+All names, accounts, transactions, payees, agency details, and figures
+included in the seed data are fictitious and exist for demonstration
+purposes only. The seeded email addresses are placeholders and are not
+real mailboxes. Any resemblance to real transactions or persons is
+coincidental.
+
+
+TRADEMARKS
+
+The AGPL covers the source code. It does not grant permission to use the
+project name, logo, or other marks of the copyright holder to endorse or
+promote derived products. Forks and derivative works should carry their
+own distinct name.
+
+
+COMMERCIAL LICENSING
+
+The AGPL requires that anyone who conveys this software, or makes a
+modified version available to users over a network, offer those users the
+corresponding source under the same terms. If those obligations do not
+suit your intended use, alternative commercial terms are available from
+the copyright holder. See COMMERCIAL.md.

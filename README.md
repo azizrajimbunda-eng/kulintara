@@ -26,8 +26,11 @@ Unified Accounts Code Structure (UACS), and standard COA document flows
 >   solely to describe the accounting framework the prototype models, and do
 >   not imply any affiliation or endorsement.
 >
-> The software is provided **"as is," without warranty of any kind**. See
-> [LICENSE](LICENSE).
+> The software is provided **"as is," without warranty of any kind**. The
+> AGPL grants broad freedom to run and modify this software; it does not
+> and cannot grant regulatory clearance. Securing COA evaluation and
+> approval rests entirely with the party deploying it. See [NOTICE](NOTICE)
+> for the full regulatory and non-affiliation statement.
 
 ## What it demonstrates
 
@@ -91,3 +94,30 @@ the report and index controllers use `whereDate()` rather than a plain
 ## Tech stack
 
 Laravel 12, Inertia.js, Vue 3, TypeScript, Tailwind CSS.
+
+## Contributing
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for
+setup, house style, and what makes a good pull request. All code
+contributions require a signed [CLA](CLA.md), which is what allows the
+project to be offered under both the AGPL and separate commercial terms.
+
+Found a security issue? Please report it privately — see
+[SECURITY.md](SECURITY.md).
+
+## License
+
+Copyright (c) 2026 Aziz Rajim Bunda.
+
+Free software under the **[GNU Affero General Public License v3](LICENSE)**.
+You may run, study, modify, and redistribute it. Two obligations come with
+that: if you distribute it you must pass on the source, and if you run a
+**modified** version as a network service you must offer your users that
+version's source. See [NOTICE](NOTICE) for copyright, trademark, and
+regulatory notices.
+
+If the AGPL's terms do not suit your use — typically vendors building
+proprietary products on the codebase, or organisations whose procurement
+policy prohibits copyleft — separate commercial terms, along with support,
+hosting, and implementation services, are described in
+[COMMERCIAL.md](COMMERCIAL.md).
