@@ -70,11 +70,21 @@ final class Csv
      */
     private static function neutralize(string|int|float|null $value): string|int|float|null
     {
-        if (! is_string($value) || $value === '' || is_numeric($value)) {
+        if (! is_string($value) || is_numeric($value)) {
             return $value;
         }
 
-        return in_array($value[0], self::FORMULA_TRIGGERS, true)
+        // Inspect the first non-whitespace character, not the first character.
+        // Whether a spreadsheet trims " =SUM(A1)" before deciding the cell is
+        // a formula varies by application and importer, so leading whitespace
+        // must not be a way around this.
+        $trimmed = ltrim($value);
+
+        if ($trimmed === '') {
+            return $value;
+        }
+
+        return in_array($trimmed[0], self::FORMULA_TRIGGERS, true)
             ? "'".$value
             : $value;
     }

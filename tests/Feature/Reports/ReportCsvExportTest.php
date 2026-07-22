@@ -240,3 +240,18 @@ it('does not read the whole chart of accounts to export one ledger', function ()
 
     expect($unfiltered)->toBe([]);
 });
+
+it('neutralises formulas hidden behind leading whitespace', function () {
+    // The guard originally inspected $value[0], so " =SUM(A1)" slipped past.
+    // Whether a spreadsheet trims that before deciding the cell is a formula
+    // varies by application, so whitespace must not be a way around it.
+    $rows = [[' =SUM(A1)', "\t=cmd|'/c calc'!A0", '   +HYPERLINK("http://x")', '  plain text', '   ']];
+
+    $records = csv_records(Csv::download('probe.csv', ['a', 'b', 'c', 'd', 'e'], $rows));
+
+    expect($records[1][0])->toBe("' =SUM(A1)");
+    expect($records[1][1])->toBe("'\t=cmd|'/c calc'!A0");
+    expect($records[1][2])->toBe('\'   +HYPERLINK("http://x")');
+    expect($records[1][3])->toBe('  plain text');
+    expect($records[1][4])->toBe('   ');
+});
