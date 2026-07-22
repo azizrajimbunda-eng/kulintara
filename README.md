@@ -55,9 +55,7 @@ composer run dev
 On a Homebrew Postgres install the role is your macOS username; on most
 Linux/packaged installs it is `postgres` (the `.env.example` default).
 SQLite also still works for a throwaway demo: set `DB_CONNECTION=sqlite`
-and remove the other `DB_*` lines (the test suite runs on in-memory
-SQLite by default, and against Postgres when the `DB_*` variables are
-exported, e.g. `DB_CONNECTION=pgsql DB_DATABASE=barmm_uas_test php artisan test`).
+and remove the other `DB_*` lines.
 
 Then open http://127.0.0.1:8000 and log in with one of the seeded demo
 accounts (password is `password` for all):
@@ -72,6 +70,23 @@ accounts (password is `password` for all):
 
 (The demo email addresses are fictitious placeholders and are not real
 government mailboxes.)
+
+## Running the tests
+
+The suite runs on PostgreSQL, the same driver as production, so a running
+Postgres is required. The `barmm_uas_test` database is created automatically
+on the first run.
+
+```bash
+php artisan test
+```
+
+Host and credentials come from `.env`; `phpunit.xml` overrides only the
+connection and database name. Do not point the suite at SQLite — it has no
+real `DATE` type, so `date`-cast columns round-trip as `"Y-m-d 00:00:00"`
+and date-range filters silently drop same-day boundary rows. That is why
+the report and index controllers use `whereDate()` rather than a plain
+`where()` comparison.
 
 ## Tech stack
 
