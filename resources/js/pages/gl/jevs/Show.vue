@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { LoaderCircle, Pencil, Printer, Send, Trash2, Undo2 } from 'lucide-vue-next';
@@ -76,8 +69,7 @@ const statusClass = (status: string): string =>
         void: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
     })[status] ?? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300';
 
-const fmtDate = (value: string) =>
-    new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+const fmtDate = (value: string) => new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
 
 const posting = ref(false);
 const postJev = () => {
@@ -125,9 +117,7 @@ const submitReverse = () => {
                             {{ jev.status }}
                         </span>
                     </div>
-                    <p class="text-sm text-muted-foreground">
-                        {{ journalTypes[jev.journal_type] ?? jev.journal_type }} · {{ fmtDate(jev.date) }}
-                    </p>
+                    <p class="text-sm text-muted-foreground">{{ journalTypes[jev.journal_type] ?? jev.journal_type }} · {{ fmtDate(jev.date) }}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <template v-if="jev.status === 'draft'">
@@ -159,29 +149,29 @@ const submitReverse = () => {
                 </div>
             </div>
 
-            <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 text-sm md:grid-cols-3 dark:border-sidebar-border">
+            <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 text-sm dark:border-sidebar-border md:grid-cols-3">
                 <div>
-                    <p class="text-xs font-medium text-muted-foreground uppercase">Fund cluster</p>
+                    <p class="text-xs font-medium uppercase text-muted-foreground">Fund cluster</p>
                     <p>{{ jev.fund_cluster ? `${jev.fund_cluster.code} — ${jev.fund_cluster.name}` : '—' }}</p>
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-muted-foreground uppercase">Prepared by</p>
+                    <p class="text-xs font-medium uppercase text-muted-foreground">Prepared by</p>
                     <p>{{ jev.prepared_by ?? '—' }}</p>
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-muted-foreground uppercase">Posted</p>
+                    <p class="text-xs font-medium uppercase text-muted-foreground">Posted</p>
                     <p>{{ jev.posted_by ? `${jev.posted_by} · ${jev.posted_at}` : '—' }}</p>
                 </div>
                 <div class="md:col-span-3">
-                    <p class="text-xs font-medium text-muted-foreground uppercase">Particulars</p>
+                    <p class="text-xs font-medium uppercase text-muted-foreground">Particulars</p>
                     <p class="whitespace-pre-wrap">{{ jev.particulars }}</p>
                 </div>
                 <div v-if="jev.reversal_of" class="md:col-span-3">
-                    <p class="text-xs font-medium text-muted-foreground uppercase">Reverses</p>
+                    <p class="text-xs font-medium uppercase text-muted-foreground">Reverses</p>
                     <Link :href="`/gl/jevs/${jev.reversal_of.id}`" class="text-primary hover:underline">{{ jev.reversal_of.jev_no }}</Link>
                 </div>
                 <div v-if="jev.reversal" class="md:col-span-3">
-                    <p class="text-xs font-medium text-muted-foreground uppercase">Reversed by</p>
+                    <p class="text-xs font-medium uppercase text-muted-foreground">Reversed by</p>
                     <Link :href="`/gl/jevs/${jev.reversal.id}`" class="text-primary hover:underline">{{ jev.reversal.jev_no }}</Link>
                 </div>
             </div>

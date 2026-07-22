@@ -11,6 +11,7 @@ use App\Models\OfficialReceipt;
 use App\Services\DocumentNumberService;
 use App\Services\PostingService;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -179,7 +180,7 @@ class DepositController extends Controller
             ->with('success', "Deposit {$deposit->deposit_no} deleted.");
     }
 
-    public function print(Deposit $deposit): \Illuminate\Contracts\View\View
+    public function print(Deposit $deposit): View
     {
         $deposit->load([
             'bankAccount.fundCluster',

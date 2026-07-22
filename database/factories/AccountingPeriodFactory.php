@@ -6,7 +6,7 @@ use App\Models\AccountingPeriod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AccountingPeriod>
+ * @extends Factory<AccountingPeriod>
  */
 class AccountingPeriodFactory extends Factory
 {

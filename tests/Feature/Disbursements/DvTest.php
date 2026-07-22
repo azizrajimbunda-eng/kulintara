@@ -5,6 +5,7 @@ use App\Models\BankAccount;
 use App\Models\DisbursementVoucher;
 use App\Models\FundCluster;
 use App\Models\JournalEntryVoucher;
+use App\Models\ObligationRequest;
 use App\Models\Payee;
 use App\Models\User;
 use Database\Factories\AccountFactory;
@@ -391,12 +392,12 @@ it('renders the printable dv view', function () {
 /**
  * An obligated ORS for guard tests around the obligation balance.
  */
-function dv_obligatedOrs(FundCluster $fc, Payee $payee, User $user, string $total = '10000.00'): \App\Models\ObligationRequest
+function dv_obligatedOrs(FundCluster $fc, Payee $payee, User $user, string $total = '10000.00'): ObligationRequest
 {
     static $counter = 0;
     $counter++;
 
-    return \App\Models\ObligationRequest::create([
+    return ObligationRequest::create([
         'ors_no' => sprintf('%s-2026-8%04d', $fc->code, $counter),
         'fund_cluster_id' => $fc->id,
         'date' => '2026-07-01',

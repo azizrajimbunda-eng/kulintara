@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Landmark, Plus, Search } from 'lucide-vue-next';
@@ -138,7 +138,7 @@ const selectClass =
                                     {{ deposit.deposit_no }}
                                 </Link>
                             </td>
-                            <td class="px-3 py-2 whitespace-nowrap">{{ deposit.date?.slice(0, 10) }}</td>
+                            <td class="whitespace-nowrap px-3 py-2">{{ deposit.date?.slice(0, 10) }}</td>
                             <td class="px-3 py-2">{{ deposit.bank_account?.name }}</td>
                             <td class="px-3 py-2">{{ deposit.bank_account?.fund_cluster?.code }}</td>
                             <td class="px-3 py-2 text-right">{{ deposit.official_receipts_count }}</td>

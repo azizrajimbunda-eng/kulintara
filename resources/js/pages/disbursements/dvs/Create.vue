@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
@@ -236,9 +236,15 @@ const selectClass =
 
             <Card>
                 <CardContent class="grid gap-1 pt-6 text-sm md:ml-auto md:w-80">
-                    <div class="flex justify-between"><span class="text-muted-foreground">Gross amount</span><span class="tabular-nums">{{ peso(gross) }}</span></div>
-                    <div class="flex justify-between"><span class="text-muted-foreground">Total deductions</span><span class="tabular-nums">({{ peso(totalDeductions) }})</span></div>
-                    <div class="flex justify-between border-t pt-1 font-semibold"><span>Net amount</span><span class="tabular-nums">{{ peso(net) }}</span></div>
+                    <div class="flex justify-between">
+                        <span class="text-muted-foreground">Gross amount</span><span class="tabular-nums">{{ peso(gross) }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-muted-foreground">Total deductions</span><span class="tabular-nums">({{ peso(totalDeductions) }})</span>
+                    </div>
+                    <div class="flex justify-between border-t pt-1 font-semibold">
+                        <span>Net amount</span><span class="tabular-nums">{{ peso(net) }}</span>
+                    </div>
                     <p v-if="net <= 0" class="text-xs text-destructive">Net amount must be greater than zero.</p>
                 </CardContent>
             </Card>

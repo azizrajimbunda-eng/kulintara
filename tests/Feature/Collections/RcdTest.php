@@ -1,10 +1,10 @@
 <?php
 
 use App\Models\Account;
+use App\Models\BankAccount;
 use App\Models\Deposit;
 use App\Models\FundCluster;
 use App\Models\OfficialReceipt;
-use App\Models\BankAccount;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 

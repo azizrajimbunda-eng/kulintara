@@ -134,9 +134,7 @@ watch([type, isActive], applyFilters);
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <p class="text-sm text-muted-foreground">
-                    Showing {{ payees.from ?? 0 }}–{{ payees.to ?? 0 }} of {{ payees.total }}
-                </p>
+                <p class="text-sm text-muted-foreground">Showing {{ payees.from ?? 0 }}–{{ payees.to ?? 0 }} of {{ payees.total }}</p>
                 <div v-if="payees.links.length > 3" class="flex flex-wrap items-center gap-1">
                     <template v-for="(link, index) in payees.links" :key="index">
                         <Link

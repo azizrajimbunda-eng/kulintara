@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
 import { Printer } from 'lucide-vue-next';
@@ -118,7 +118,7 @@ const printUrl = computed(() => {
                     v-if="account"
                     :href="printUrl"
                     target="_blank"
-                    class="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
+                    class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
                 >
                     <Printer class="h-4 w-4" />
                     Print
@@ -176,10 +176,7 @@ const printUrl = computed(() => {
                     </div>
                 </div>
 
-                <div
-                    v-if="!account"
-                    class="rounded-xl border border-dashed border-sidebar-border/70 p-10 text-center text-sm text-muted-foreground"
-                >
+                <div v-if="!account" class="rounded-xl border border-dashed border-sidebar-border/70 p-10 text-center text-sm text-muted-foreground">
                     Select an account to view its ledger.
                 </div>
 
@@ -187,7 +184,9 @@ const printUrl = computed(() => {
                     <div class="flex flex-wrap items-center gap-3 text-sm">
                         <span class="font-mono font-semibold">{{ account.code }}</span>
                         <span class="font-medium">{{ account.title }}</span>
-                        <span class="rounded-full border border-sidebar-border/70 px-2 py-0.5 text-xs text-muted-foreground dark:border-sidebar-border">
+                        <span
+                            class="rounded-full border border-sidebar-border/70 px-2 py-0.5 text-xs text-muted-foreground dark:border-sidebar-border"
+                        >
                             {{ account.normal_balance }} normal
                         </span>
                         <span class="text-muted-foreground">{{ filters.date_from }} to {{ filters.date_to }}</span>
@@ -222,8 +221,8 @@ const printUrl = computed(() => {
                                     :key="index"
                                     class="border-b border-sidebar-border/40 last:border-b-0 dark:border-sidebar-border/40"
                                 >
-                                    <td class="px-4 py-2 whitespace-nowrap">{{ entry.date }}</td>
-                                    <td class="px-4 py-2 font-mono whitespace-nowrap">{{ entry.jev_no }}</td>
+                                    <td class="whitespace-nowrap px-4 py-2">{{ entry.date }}</td>
+                                    <td class="whitespace-nowrap px-4 py-2 font-mono">{{ entry.jev_no }}</td>
                                     <td class="max-w-md truncate px-4 py-2">{{ entry.particulars }}</td>
                                     <td class="px-4 py-2 text-right tabular-nums">{{ +entry.debit > 0 ? peso(entry.debit) : '' }}</td>
                                     <td class="px-4 py-2 text-right tabular-nums">{{ +entry.credit > 0 ? peso(entry.credit) : '' }}</td>

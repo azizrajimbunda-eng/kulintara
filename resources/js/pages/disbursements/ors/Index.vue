@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { FileText, Plus, Search } from 'lucide-vue-next';
@@ -68,8 +68,7 @@ const statusClass = (status: string): string => {
     }
 };
 
-const formatDate = (value: string) =>
-    new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+const formatDate = (value: string) => new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
 </script>
 
 <template>
@@ -174,7 +173,7 @@ const formatDate = (value: string) =>
                                     {{ ors.ors_no }}
                                 </Link>
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap">{{ formatDate(ors.date) }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ formatDate(ors.date) }}</td>
                             <td class="px-4 py-3">{{ ors.fund_cluster?.code ?? '—' }}</td>
                             <td class="px-4 py-3">{{ ors.payee?.name ?? '—' }}</td>
                             <td class="max-w-64 truncate px-4 py-3" :title="ors.particulars">{{ ors.particulars }}</td>
@@ -183,7 +182,7 @@ const formatDate = (value: string) =>
                                     {{ ors.status }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-right font-medium tabular-nums whitespace-nowrap">{{ peso(ors.total_amount) }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums">{{ peso(ors.total_amount) }}</td>
                         </tr>
                     </tbody>
                 </table>
@@ -202,7 +201,11 @@ const formatDate = (value: string) =>
                         >
                             <span v-html="link.label" />
                         </Link>
-                        <span v-else class="rounded-md border border-input px-3 py-1.5 text-sm text-muted-foreground opacity-50" v-html="link.label" />
+                        <span
+                            v-else
+                            class="rounded-md border border-input px-3 py-1.5 text-sm text-muted-foreground opacity-50"
+                            v-html="link.label"
+                        />
                     </template>
                 </div>
             </div>

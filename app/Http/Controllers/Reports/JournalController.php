@@ -9,6 +9,7 @@ use App\Models\JournalEntryVoucher;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,7 +63,7 @@ class JournalController extends Controller
     /**
      * Resolve fund clusters plus the validated journal type / month filters.
      *
-     * @return array{0: \Illuminate\Support\Collection<int, FundCluster>, 1: FundCluster|null, 2: string, 3: int, 4: int}
+     * @return array{0: Collection<int, FundCluster>, 1: FundCluster|null, 2: string, 3: int, 4: int}
      */
     private function resolveFilters(Request $request): array
     {

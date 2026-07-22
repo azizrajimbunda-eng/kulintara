@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Ban, Printer } from 'lucide-vue-next';
@@ -119,7 +119,7 @@ const statusClass = computed(() =>
                                 <Link :href="`/gl/jevs/${receipt.journal_entry_voucher.id}`" class="text-primary hover:underline">
                                     {{ receipt.journal_entry_voucher.jev_no }}
                                 </Link>
-                                <span class="ml-2 text-xs text-muted-foreground capitalize">({{ receipt.journal_entry_voucher.status }})</span>
+                                <span class="ml-2 text-xs capitalize text-muted-foreground">({{ receipt.journal_entry_voucher.status }})</span>
                             </template>
                             <span v-else>—</span>
                         </dd>
@@ -129,7 +129,7 @@ const statusClass = computed(() =>
                                 <Link :href="`/collections/deposits/${receipt.deposit.id}`" class="text-primary hover:underline">
                                     {{ receipt.deposit.deposit_no }}
                                 </Link>
-                                <span class="ml-2 text-xs text-muted-foreground capitalize">({{ receipt.deposit.status }})</span>
+                                <span class="ml-2 text-xs capitalize text-muted-foreground">({{ receipt.deposit.status }})</span>
                             </template>
                             <span v-else class="text-muted-foreground">Undeposited</span>
                         </dd>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
@@ -51,9 +51,7 @@ const form = useForm({
     lines: [{ account_id: '', amount: '' }] as { account_id: string; amount: string }[],
 });
 
-const totalAmount = computed(() =>
-    form.lines.reduce((sum, line) => sum + (Number.isFinite(+line.amount) ? +line.amount : 0), 0),
-);
+const totalAmount = computed(() => form.lines.reduce((sum, line) => sum + (Number.isFinite(+line.amount) ? +line.amount : 0), 0));
 
 const addLine = () => {
     form.lines.push({ account_id: '', amount: '' });
@@ -72,8 +70,7 @@ const onPayeeChange = () => {
     }
 };
 
-const lineError = (index: number, field: string): string | undefined =>
-    (form.errors as Record<string, string>)[`lines.${index}.${field}`];
+const lineError = (index: number, field: string): string | undefined => (form.errors as Record<string, string>)[`lines.${index}.${field}`];
 
 const submit = () => {
     form.post('/disbursements/ors');
@@ -237,9 +234,7 @@ const submit = () => {
                         <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                         Save Draft
                     </Button>
-                    <Button type="button" variant="outline" :disabled="form.processing" @click="router.visit('/disbursements/ors')">
-                        Cancel
-                    </Button>
+                    <Button type="button" variant="outline" :disabled="form.processing" @click="router.visit('/disbursements/ors')"> Cancel </Button>
                 </div>
             </form>
         </div>

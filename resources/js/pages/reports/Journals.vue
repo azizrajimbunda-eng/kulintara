@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
 import { Printer } from 'lucide-vue-next';
@@ -56,20 +56,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Journals', href: '/reports/journals' },
 ];
 
-const monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-];
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const journalType = ref<string>(props.filters.journal_type);
 const fundClusterId = ref<number | null>(props.filters.fund_cluster_id);
@@ -118,7 +105,7 @@ const journalTitle = computed(() => props.journalTypes[props.filters.journal_typ
                 <a
                     :href="printUrl"
                     target="_blank"
-                    class="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
+                    class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
                 >
                     <Printer class="h-4 w-4" />
                     Print
@@ -173,12 +160,10 @@ const journalTitle = computed(() => props.journalTypes[props.filters.journal_typ
                     No posted {{ journalTitle }} entries for {{ periodLabel }}.
                 </div>
 
-                <div
-                    v-for="jev in jevs"
-                    :key="jev.id"
-                    class="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sidebar-border/70 bg-muted/50 px-4 py-3 dark:border-sidebar-border">
+                <div v-for="jev in jevs" :key="jev.id" class="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 border-b border-sidebar-border/70 bg-muted/50 px-4 py-3 dark:border-sidebar-border"
+                    >
                         <div class="flex flex-wrap items-center gap-3 text-sm">
                             <span class="font-mono font-semibold">{{ jev.jev_no }}</span>
                             <span class="text-muted-foreground">{{ jev.date }}</span>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { FileText, Plus, Printer } from 'lucide-vue-next';
@@ -184,15 +184,15 @@ const selectClass =
                             </td>
                         </tr>
                         <tr v-for="dv in dvs.data" :key="dv.id" class="border-b last:border-0 hover:bg-muted/30">
-                            <td class="px-3 py-2 font-medium whitespace-nowrap">
+                            <td class="whitespace-nowrap px-3 py-2 font-medium">
                                 <Link :href="`/disbursements/dvs/${dv.id}`" class="hover:underline">{{ dv.dv_no }}</Link>
                             </td>
-                            <td class="px-3 py-2 whitespace-nowrap">{{ dv.date?.slice(0, 10) }}</td>
+                            <td class="whitespace-nowrap px-3 py-2">{{ dv.date?.slice(0, 10) }}</td>
                             <td class="px-3 py-2">{{ dv.payee?.name }}</td>
                             <td class="max-w-64 truncate px-3 py-2 text-muted-foreground">{{ dv.particulars }}</td>
                             <td class="px-3 py-2">{{ modeLabels[dv.mode_of_payment] ?? dv.mode_of_payment }}</td>
-                            <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">{{ peso(dv.gross_amount) }}</td>
-                            <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">{{ peso(dv.net_amount) }}</td>
+                            <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ peso(dv.gross_amount) }}</td>
+                            <td class="whitespace-nowrap px-3 py-2 text-right tabular-nums">{{ peso(dv.net_amount) }}</td>
                             <td class="px-3 py-2">
                                 <span
                                     class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize"

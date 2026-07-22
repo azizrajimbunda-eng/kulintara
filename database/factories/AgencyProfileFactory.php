@@ -6,7 +6,7 @@ use App\Models\AgencyProfile;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\AgencyProfile>
+ * @extends Factory<AgencyProfile>
  */
 class AgencyProfileFactory extends Factory
 {

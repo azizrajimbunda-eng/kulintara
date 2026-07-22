@@ -10,6 +10,7 @@ use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -59,9 +60,9 @@ class LedgerController extends Controller
      * Resolve the account/fund-cluster pickers and the validated date range.
      *
      * @return array{
-     *     0: \Illuminate\Support\Collection<int, Account>,
+     *     0: Collection<int, Account>,
      *     1: Account|null,
-     *     2: \Illuminate\Support\Collection<int, FundCluster>,
+     *     2: Collection<int, FundCluster>,
      *     3: FundCluster|null,
      *     4: Carbon,
      *     5: Carbon

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
 import { Printer, Scale } from 'lucide-vue-next';
@@ -43,20 +43,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Trial Balance', href: '/reports/trial-balance' },
 ];
 
-const monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-];
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const fundClusterId = ref<number | null>(props.filters.fund_cluster_id);
 const year = ref<number>(props.filters.year);
@@ -102,7 +89,7 @@ const balanced = computed(() => props.totals.debit === props.totals.credit);
                 <a
                     :href="printUrl"
                     target="_blank"
-                    class="inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
+                    class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
                 >
                     <Printer class="h-4 w-4" />
                     Print

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { Banknote, CheckCircle2, LoaderCircle, Pencil, Printer, Send, Trash2, XCircle } from 'lucide-vue-next';
@@ -366,9 +366,7 @@ const selectClass =
                             <Label for="bank_account_id">Bank account</Label>
                             <select id="bank_account_id" v-model="payForm.bank_account_id" :class="selectClass" required>
                                 <option value="" disabled>Select bank account</option>
-                                <option v-for="bank in bankAccounts" :key="bank.id" :value="bank.id">
-                                    {{ bank.name }} ({{ bank.account_no }})
-                                </option>
+                                <option v-for="bank in bankAccounts" :key="bank.id" :value="bank.id">{{ bank.name }} ({{ bank.account_no }})</option>
                             </select>
                             <InputError :message="payErrors.bank_account_id" />
                         </div>

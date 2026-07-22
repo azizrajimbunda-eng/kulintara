@@ -10,6 +10,7 @@ use App\Models\BankAccount;
 use App\Models\FundCluster;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -82,7 +83,7 @@ class BankAccountController extends Controller
     }
 
     /**
-     * @return array{fundClusters: \Illuminate\Support\Collection, glAccounts: \Illuminate\Support\Collection}
+     * @return array{fundClusters: Collection, glAccounts: Collection}
      */
     private function formOptions(): array
     {

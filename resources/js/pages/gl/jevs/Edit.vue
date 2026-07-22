@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
@@ -93,9 +93,7 @@ const onCreditInput = (line: LineForm) => {
 
 const totalDebit = computed(() => form.lines.reduce((sum, line) => sum + (parseFloat(line.debit) || 0), 0));
 const totalCredit = computed(() => form.lines.reduce((sum, line) => sum + (parseFloat(line.credit) || 0), 0));
-const balanced = computed(
-    () => totalDebit.value > 0 && Math.round(totalDebit.value * 100) === Math.round(totalCredit.value * 100),
-);
+const balanced = computed(() => totalDebit.value > 0 && Math.round(totalDebit.value * 100) === Math.round(totalCredit.value * 100));
 
 const err = (key: string): string | undefined => (form.errors as Record<string, string>)[key];
 
@@ -122,7 +120,7 @@ const selectClass =
                 <p class="text-sm text-muted-foreground">Draft JEV — the JEV number never changes.</p>
             </div>
 
-            <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 md:grid-cols-4 dark:border-sidebar-border">
+            <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border md:grid-cols-4">
                 <div class="grid gap-2">
                     <Label>Fund cluster</Label>
                     <Input :model-value="fundCluster ? `${fundCluster.code} — ${fundCluster.name}` : String(jev.fund_cluster_id)" disabled />

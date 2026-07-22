@@ -4,6 +4,7 @@ use App\Models\Account;
 use App\Models\FundCluster;
 use App\Models\JournalEntryVoucher;
 use App\Models\User;
+use Illuminate\Testing\TestResponse;
 
 function vexp_fundCluster(): FundCluster
 {
@@ -28,7 +29,7 @@ function vexp_account(string $code, array $overrides = []): Account
     ], $overrides));
 }
 
-function vexp_post(array $lines): \Illuminate\Testing\TestResponse
+function vexp_post(array $lines): TestResponse
 {
     $fc = vexp_fundCluster();
     $cash = vexp_account('10101010');

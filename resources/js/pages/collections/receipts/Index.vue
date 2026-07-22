@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem, type Paginated } from '@/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Plus, ReceiptText, Search } from 'lucide-vue-next';
@@ -164,7 +164,7 @@ const selectClass =
                                     {{ receipt.or_no }}
                                 </Link>
                             </td>
-                            <td class="px-3 py-2 whitespace-nowrap">{{ receipt.date?.slice(0, 10) }}</td>
+                            <td class="whitespace-nowrap px-3 py-2">{{ receipt.date?.slice(0, 10) }}</td>
                             <td class="px-3 py-2">{{ receipt.payer_name }}</td>
                             <td class="px-3 py-2">{{ receipt.fund_cluster?.code }}</td>
                             <td class="px-3 py-2 capitalize">{{ receipt.mode }}</td>

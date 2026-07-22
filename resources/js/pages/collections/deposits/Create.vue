@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
@@ -75,9 +75,7 @@ const toggleReceipt = (id: number) => {
 };
 
 const total = computed(() =>
-    filteredReceipts.value
-        .filter((r) => form.official_receipt_ids.includes(r.id))
-        .reduce((sum, r) => sum + Number(r.total_amount), 0),
+    filteredReceipts.value.filter((r) => form.official_receipt_ids.includes(r.id)).reduce((sum, r) => sum + Number(r.total_amount), 0),
 );
 
 const submit = () => form.post('/collections/deposits');
@@ -94,7 +92,7 @@ const selectClass =
             <h1 class="text-xl font-semibold">New Deposit</h1>
 
             <form class="grid max-w-3xl gap-6" @submit.prevent="submit">
-                <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 md:grid-cols-2 dark:border-sidebar-border">
+                <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border md:grid-cols-2">
                     <div class="grid gap-2 md:col-span-2">
                         <Label for="bank_account_id">Bank account</Label>
                         <select id="bank_account_id" v-model="form.bank_account_id" required :class="selectClass">
@@ -156,7 +154,7 @@ const selectClass =
                                         />
                                     </td>
                                     <td class="px-3 py-2 font-medium">{{ receipt.or_no }}</td>
-                                    <td class="px-3 py-2 whitespace-nowrap">{{ receipt.date?.slice(0, 10) }}</td>
+                                    <td class="whitespace-nowrap px-3 py-2">{{ receipt.date?.slice(0, 10) }}</td>
                                     <td class="px-3 py-2">{{ receipt.payer_name }}</td>
                                     <td class="px-3 py-2 text-right tabular-nums">{{ peso(receipt.total_amount) }}</td>
                                 </tr>

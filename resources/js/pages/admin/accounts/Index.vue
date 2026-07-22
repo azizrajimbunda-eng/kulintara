@@ -148,9 +148,7 @@ watch([accountGroup, isActive], applyFilters);
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <p class="text-sm text-muted-foreground">
-                    Showing {{ accounts.from ?? 0 }}–{{ accounts.to ?? 0 }} of {{ accounts.total }}
-                </p>
+                <p class="text-sm text-muted-foreground">Showing {{ accounts.from ?? 0 }}–{{ accounts.to ?? 0 }} of {{ accounts.total }}</p>
                 <div v-if="accounts.links.length > 3" class="flex flex-wrap items-center gap-1">
                     <template v-for="(link, index) in accounts.links" :key="index">
                         <Link

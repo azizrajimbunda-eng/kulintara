@@ -333,7 +333,7 @@ it('nets reversed entries to zero on the trial balance', function () {
     $this->actingAs($user)->post("/gl/jevs/{$jev->id}/post");
     $this->actingAs($user)->post("/gl/jevs/{$jev->id}/reverse", ['reason' => 'Encoding error']);
 
-    $postedTotals = \App\Models\JournalEntryLine::query()
+    $postedTotals = JournalEntryLine::query()
         ->whereHas('journalEntryVoucher', fn ($query) => $query->where('status', 'posted'))
         ->where('account_id', $cash->id)
         ->get();

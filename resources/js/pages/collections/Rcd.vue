@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
 import { FileText, Printer } from 'lucide-vue-next';
@@ -153,7 +153,7 @@ const selectClass =
                         </tr>
                         <tr v-for="row in rows" :key="row.id" class="border-b last:border-b-0 hover:bg-muted/30">
                             <td class="px-3 py-2 font-medium">{{ row.or_no }}</td>
-                            <td class="px-3 py-2 whitespace-nowrap">{{ row.date }}</td>
+                            <td class="whitespace-nowrap px-3 py-2">{{ row.date }}</td>
                             <td class="px-3 py-2">{{ row.payer_name }}</td>
                             <td class="px-3 py-2">{{ row.nature || '—' }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ peso(row.amount) }}</td>

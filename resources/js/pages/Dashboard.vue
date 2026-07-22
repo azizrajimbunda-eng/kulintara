@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { Banknote, BookPlus, FileClock, FilePlus2, HandCoins, ReceiptText, Wallet } from 'lucide-vue-next';
@@ -146,9 +146,7 @@ const statusClass = (status: string) => statusClasses[status] ?? statusClasses.d
                         <Link href="/disbursements/dvs" class="text-sm text-muted-foreground hover:text-foreground hover:underline">View all</Link>
                     </CardHeader>
                     <CardContent>
-                        <div v-if="recent_dvs.length === 0" class="py-8 text-center text-sm text-muted-foreground">
-                            No disbursement vouchers yet.
-                        </div>
+                        <div v-if="recent_dvs.length === 0" class="py-8 text-center text-sm text-muted-foreground">No disbursement vouchers yet.</div>
                         <div v-else class="overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead>
@@ -162,15 +160,15 @@ const statusClass = (status: string) => statusClasses[status] ?? statusClasses.d
                                 </thead>
                                 <tbody>
                                     <tr v-for="dv in recent_dvs" :key="dv.id" class="border-b last:border-0">
-                                        <td class="py-2 pr-2 font-medium whitespace-nowrap">
+                                        <td class="whitespace-nowrap py-2 pr-2 font-medium">
                                             <Link :href="`/disbursements/dvs/${dv.id}`" class="hover:underline">{{ dv.dv_no }}</Link>
                                         </td>
-                                        <td class="py-2 pr-2 whitespace-nowrap">{{ dv.date }}</td>
+                                        <td class="whitespace-nowrap py-2 pr-2">{{ dv.date }}</td>
                                         <td class="py-2 pr-2">{{ dv.payee ?? '—' }}</td>
-                                        <td class="py-2 pr-2 text-right whitespace-nowrap tabular-nums">{{ peso(dv.net_amount) }}</td>
+                                        <td class="whitespace-nowrap py-2 pr-2 text-right tabular-nums">{{ peso(dv.net_amount) }}</td>
                                         <td class="py-2">
                                             <span
-                                                class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+                                                class="inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium"
                                                 :class="statusClass(dv.status)"
                                             >
                                                 {{ statusLabel(dv.status) }}
@@ -189,9 +187,7 @@ const statusClass = (status: string) => statusClasses[status] ?? statusClasses.d
                         <Link href="/collections/ors" class="text-sm text-muted-foreground hover:text-foreground hover:underline">View all</Link>
                     </CardHeader>
                     <CardContent>
-                        <div v-if="recent_ors.length === 0" class="py-8 text-center text-sm text-muted-foreground">
-                            No official receipts yet.
-                        </div>
+                        <div v-if="recent_ors.length === 0" class="py-8 text-center text-sm text-muted-foreground">No official receipts yet.</div>
                         <div v-else class="overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead>
@@ -205,15 +201,15 @@ const statusClass = (status: string) => statusClasses[status] ?? statusClasses.d
                                 </thead>
                                 <tbody>
                                     <tr v-for="or in recent_ors" :key="or.id" class="border-b last:border-0">
-                                        <td class="py-2 pr-2 font-medium whitespace-nowrap">
+                                        <td class="whitespace-nowrap py-2 pr-2 font-medium">
                                             <Link :href="`/collections/ors/${or.id}`" class="hover:underline">{{ or.or_no }}</Link>
                                         </td>
-                                        <td class="py-2 pr-2 whitespace-nowrap">{{ or.date }}</td>
+                                        <td class="whitespace-nowrap py-2 pr-2">{{ or.date }}</td>
                                         <td class="py-2 pr-2">{{ or.payer_name }}</td>
-                                        <td class="py-2 pr-2 text-right whitespace-nowrap tabular-nums">{{ peso(or.total_amount) }}</td>
+                                        <td class="whitespace-nowrap py-2 pr-2 text-right tabular-nums">{{ peso(or.total_amount) }}</td>
                                         <td class="py-2">
                                             <span
-                                                class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap"
+                                                class="inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium"
                                                 :class="statusClass(or.status)"
                                             >
                                                 {{ statusLabel(or.status) }}

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Ban, CheckCircle2, Pencil, Printer, Trash2 } from 'lucide-vue-next';
@@ -47,8 +47,7 @@ const actionError = computed(() => {
     return errors.cancel;
 });
 
-const formatDate = (value: string) =>
-    new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
+const formatDate = (value: string) => new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' });
 
 const requestedByName = (): string => {
     const requestedBy = props.ors.requested_by;
@@ -165,7 +164,7 @@ const destroyOrs = () => {
                             </div>
                             <div class="sm:col-span-2">
                                 <dt class="text-muted-foreground">Particulars</dt>
-                                <dd class="font-medium whitespace-pre-line">{{ ors.particulars }}</dd>
+                                <dd class="whitespace-pre-line font-medium">{{ ors.particulars }}</dd>
                             </div>
                             <div>
                                 <dt class="text-muted-foreground">Requested By</dt>

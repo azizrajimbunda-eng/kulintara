@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
@@ -65,8 +65,7 @@ const removeLine = (index: number) => {
 
 const total = computed(() => form.lines.reduce((sum, line) => sum + (Number(line.amount) || 0), 0));
 
-const lineError = (index: number, field: string): string | undefined =>
-    (form.errors as Record<string, string>)[`lines.${index}.${field}`];
+const lineError = (index: number, field: string): string | undefined => (form.errors as Record<string, string>)[`lines.${index}.${field}`];
 
 const submit = () => form.post('/collections/ors');
 
@@ -82,7 +81,7 @@ const selectClass =
             <h1 class="text-xl font-semibold">Issue Official Receipt</h1>
 
             <form class="grid max-w-3xl gap-6" @submit.prevent="submit">
-                <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 md:grid-cols-2 dark:border-sidebar-border">
+                <div class="grid gap-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border md:grid-cols-2">
                     <div class="grid gap-2">
                         <Label for="or_no">OR No. (pre-printed form)</Label>
                         <Input id="or_no" v-model="form.or_no" required placeholder="e.g. 0001234" />

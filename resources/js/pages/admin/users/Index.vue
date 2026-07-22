@@ -39,11 +39,7 @@ const search = ref(props.filters.search);
 const role = ref(props.filters.role);
 
 const applyFilters = () => {
-    router.get(
-        '/admin/users',
-        { search: search.value || undefined, role: role.value || undefined },
-        { preserveState: true, replace: true },
-    );
+    router.get('/admin/users', { search: search.value || undefined, role: role.value || undefined }, { preserveState: true, replace: true });
 };
 
 let searchTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -157,9 +153,7 @@ const restore = (user: UserRow) => {
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4">
-                <p class="text-sm text-muted-foreground">
-                    Showing {{ users.from ?? 0 }}–{{ users.to ?? 0 }} of {{ users.total }}
-                </p>
+                <p class="text-sm text-muted-foreground">Showing {{ users.from ?? 0 }}–{{ users.to ?? 0 }} of {{ users.total }}</p>
                 <div v-if="users.links.length > 3" class="flex flex-wrap items-center gap-1">
                     <template v-for="(link, index) in users.links" :key="index">
                         <Link

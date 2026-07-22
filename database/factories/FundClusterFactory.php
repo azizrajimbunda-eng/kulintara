@@ -6,7 +6,7 @@ use App\Models\FundCluster;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\FundCluster>
+ * @extends Factory<FundCluster>
  */
 class FundClusterFactory extends Factory
 {

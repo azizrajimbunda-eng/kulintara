@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AgencyProfile;
 use App\Models\FundCluster;
 use App\Models\OfficialReceipt;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,7 +25,7 @@ class RcdController extends Controller
         ]);
     }
 
-    public function print(Request $request): \Illuminate\Contracts\View\View
+    public function print(Request $request): View
     {
         $report = $this->buildReport($request);
 

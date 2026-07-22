@@ -6,7 +6,7 @@ use App\Models\Payee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Payee>
+ * @extends Factory<Payee>
  */
 class PayeeFactory extends Factory
 {

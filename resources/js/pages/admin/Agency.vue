@@ -53,9 +53,7 @@ const submit = () => {
             <Card class="max-w-3xl">
                 <CardHeader>
                     <CardTitle>Agency Profile</CardTitle>
-                    <CardDescription>
-                        Identity of the deploying agency. Appears on printed documents and reports.
-                    </CardDescription>
+                    <CardDescription> Identity of the deploying agency. Appears on printed documents and reports. </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form @submit.prevent="submit" class="space-y-6">

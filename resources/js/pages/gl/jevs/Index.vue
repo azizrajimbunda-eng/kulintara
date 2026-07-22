@@ -83,8 +83,7 @@ const statusClass = (status: string): string =>
         void: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
     })[status] ?? 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300';
 
-const fmtDate = (value: string) =>
-    new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+const fmtDate = (value: string) => new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
 
 const selectClass =
     'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
@@ -108,7 +107,7 @@ const selectClass =
                 </Link>
             </div>
 
-            <div class="grid gap-2 rounded-xl border border-sidebar-border/70 p-4 md:grid-cols-6 dark:border-sidebar-border">
+            <div class="grid gap-2 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border md:grid-cols-6">
                 <div>
                     <label class="mb-1 block text-xs font-medium text-muted-foreground">Fund cluster</label>
                     <select v-model="filters.fund_cluster_id" :class="selectClass" @change="applyFilters">
@@ -175,15 +174,12 @@ const selectClass =
                             <td class="px-4 py-3 font-medium">
                                 <Link :href="`/gl/jevs/${jev.id}`" class="text-primary hover:underline">{{ jev.jev_no }}</Link>
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap">{{ fmtDate(jev.date) }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ fmtDate(jev.date) }}</td>
                             <td class="px-4 py-3">{{ jev.fund_cluster ? `${jev.fund_cluster.code} — ${jev.fund_cluster.name}` : '—' }}</td>
                             <td class="px-4 py-3" :title="journalTypes[jev.journal_type]">{{ jev.journal_type }}</td>
                             <td class="max-w-[24rem] truncate px-4 py-3" :title="jev.particulars">{{ jev.particulars }}</td>
                             <td class="px-4 py-3">
-                                <span
-                                    class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize"
-                                    :class="statusClass(jev.status)"
-                                >
+                                <span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium capitalize" :class="statusClass(jev.status)">
                                     {{ jev.status }}
                                 </span>
                             </td>

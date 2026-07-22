@@ -15,6 +15,7 @@ use App\Models\ObligationRequest;
 use App\Models\Payee;
 use App\Services\DocumentNumberService;
 use App\Services\PostingService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -270,7 +271,7 @@ class DvController extends Controller
             ->with('success', "Disbursement voucher {$dv->dv_no} cancelled.");
     }
 
-    public function print(DisbursementVoucher $dv): \Illuminate\Contracts\View\View
+    public function print(DisbursementVoucher $dv): View
     {
         $dv->load([
             'fundCluster',

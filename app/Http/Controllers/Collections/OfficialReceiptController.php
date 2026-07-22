@@ -9,6 +9,7 @@ use App\Models\AgencyProfile;
 use App\Models\FundCluster;
 use App\Models\OfficialReceipt;
 use App\Services\PostingService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -154,7 +155,7 @@ class OfficialReceiptController extends Controller
             ->with('success', "Official Receipt {$or->or_no} cancelled.");
     }
 
-    public function print(OfficialReceipt $or): \Illuminate\Contracts\View\View
+    public function print(OfficialReceipt $or): View
     {
         $or->load(['fundCluster', 'collectingOfficer', 'lines.account']);
 

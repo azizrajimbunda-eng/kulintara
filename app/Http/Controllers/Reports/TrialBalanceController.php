@@ -9,6 +9,7 @@ use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -49,7 +50,7 @@ class TrialBalanceController extends Controller
     /**
      * Resolve the active fund clusters plus the validated filter values.
      *
-     * @return array{0: \Illuminate\Support\Collection<int, FundCluster>, 1: FundCluster|null, 2: int, 3: int}
+     * @return array{0: Collection<int, FundCluster>, 1: FundCluster|null, 2: int, 3: int}
      */
     private function resolveFilters(Request $request): array
     {

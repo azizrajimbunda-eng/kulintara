@@ -85,14 +85,7 @@ const submit = () => {
                         <div class="grid gap-4 md:grid-cols-2">
                             <div class="grid gap-2">
                                 <Label for="code">Code</Label>
-                                <Input
-                                    id="code"
-                                    v-model="form.code"
-                                    required
-                                    maxlength="8"
-                                    class="font-mono"
-                                    :disabled="hasJournalLines"
-                                />
+                                <Input id="code" v-model="form.code" required maxlength="8" class="font-mono" :disabled="hasJournalLines" />
                                 <InputError :message="form.errors.code" />
                             </div>
                             <div class="grid gap-2">

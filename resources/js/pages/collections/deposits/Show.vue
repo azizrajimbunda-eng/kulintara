@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { peso } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { CheckCircle2, Printer, Trash2 } from 'lucide-vue-next';
@@ -112,10 +112,7 @@ const statusClass = computed(() =>
                         <dt class="text-muted-foreground">Date</dt>
                         <dd>{{ deposit.date?.slice(0, 10) }}</dd>
                         <dt class="text-muted-foreground">Bank account</dt>
-                        <dd>
-                            {{ deposit.bank_account?.name }} — {{ deposit.bank_account?.bank_name }}
-                            ({{ deposit.bank_account?.account_no }})
-                        </dd>
+                        <dd>{{ deposit.bank_account?.name }} — {{ deposit.bank_account?.bank_name }} ({{ deposit.bank_account?.account_no }})</dd>
                         <dt class="text-muted-foreground">Fund cluster</dt>
                         <dd>
                             {{
@@ -126,11 +123,7 @@ const statusClass = computed(() =>
                         </dd>
                         <dt class="text-muted-foreground">GL account</dt>
                         <dd>
-                            {{
-                                deposit.bank_account?.account
-                                    ? `${deposit.bank_account.account.code} — ${deposit.bank_account.account.title}`
-                                    : '—'
-                            }}
+                            {{ deposit.bank_account?.account ? `${deposit.bank_account.account.code} — ${deposit.bank_account.account.title}` : '—' }}
                         </dd>
                         <dt class="text-muted-foreground">Deposit slip no.</dt>
                         <dd>{{ deposit.reference || '—' }}</dd>
@@ -148,7 +141,7 @@ const statusClass = computed(() =>
                                 <Link :href="`/gl/jevs/${deposit.journal_entry_voucher.id}`" class="text-primary hover:underline">
                                     {{ deposit.journal_entry_voucher.jev_no }}
                                 </Link>
-                                <span class="ml-2 text-xs text-muted-foreground capitalize">({{ deposit.journal_entry_voucher.status }})</span>
+                                <span class="ml-2 text-xs capitalize text-muted-foreground">({{ deposit.journal_entry_voucher.status }})</span>
                             </template>
                             <span v-else class="text-muted-foreground">Drafted on finalize</span>
                         </dd>
@@ -178,7 +171,7 @@ const statusClass = computed(() =>
                                     {{ receipt.or_no }}
                                 </Link>
                             </td>
-                            <td class="px-3 py-2 whitespace-nowrap">{{ receipt.date?.slice(0, 10) }}</td>
+                            <td class="whitespace-nowrap px-3 py-2">{{ receipt.date?.slice(0, 10) }}</td>
                             <td class="px-3 py-2">{{ receipt.payer_name }}</td>
                             <td class="px-3 py-2 text-right tabular-nums">{{ peso(receipt.total_amount) }}</td>
                         </tr>
