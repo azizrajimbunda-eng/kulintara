@@ -15,7 +15,14 @@ COA-compliant.
 The Project is released under the AGPL and also offered under separate
 commercial terms (see [COMMERCIAL.md](COMMERCIAL.md)). The CLA is what makes
 that dual arrangement possible — it grants the maintainer the right to
-license contributions under both. You keep the copyright in your work.
+license contributions under both.
+
+It is the standard [Harmony](https://www.harmonyagreements.org/) Individual
+CLA v1.0, used essentially unmodified, so the terms are ones you may already
+recognise from other projects. **You keep the copyright in your work**, and
+in exchange for the relicensing right, the maintainer is bound to always also
+keep your contribution available under the project's open source licence — it
+can never be taken proprietary-only.
 
 Signing is one line in your first pull request:
 
