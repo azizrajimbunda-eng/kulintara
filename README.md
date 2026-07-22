@@ -1,5 +1,9 @@
 # Kulintara™ — Unified Accounting System
 
+[![tests](https://github.com/azizrajimbunda-eng/kulintara/actions/workflows/tests.yml/badge.svg)](https://github.com/azizrajimbunda-eng/kulintara/actions/workflows/tests.yml)
+[![linter](https://github.com/azizrajimbunda-eng/kulintara/actions/workflows/lint.yml/badge.svg)](https://github.com/azizrajimbunda-eng/kulintara/actions/workflows/lint.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
 A demonstration prototype of a unified government accounting system designed
 around the accounting framework used by Philippine public-sector agencies:
 the Government Accounting Manual (GAM) for National Government Agencies, the
@@ -32,16 +36,53 @@ Unified Accounts Code Structure (UACS), and standard COA document flows
 > approval rests entirely with the party deploying it. See [NOTICE](NOTICE)
 > for the full regulatory and non-affiliation statement.
 
-## What it demonstrates
+## What it does
 
 - Role-based access: admin, accountant, cashier, budget officer, viewer
 - General ledger: journal entry vouchers with draft → posted → void lifecycle
 - Disbursements: obligation requests (ORS) and disbursement vouchers (DV)
   with deductions and payment
 - Collections: official receipts, deposits, and report of collections
-- Reports: trial balance and journals
+- Reports: trial balance, general ledger, and the four GAM journals — each
+  viewable, printable, and exportable to CSV
 - Masterfiles: chart of accounts, fund clusters, accounting periods, payees,
   bank accounts, document sequences
+
+## How it is built
+
+Some notes on the parts that were harder than they look, for anyone reading
+the source rather than running it.
+
+**Money is never a float.** All monetary values are `decimal` columns handled
+with bcmath. Aggregates coming back from SQL pass through a single
+`App\Support\Decimal` helper rather than being cast to float on the way to
+arithmetic, because at scale a cent lost in a rounding step is a cent that has
+to be explained to an auditor.
+
+**Document numbers are gapless and race-safe.** `DocumentNumberService`
+allocates per fund cluster and period under `SELECT … FOR UPDATE`, preceded by
+an `insertOrIgnore` so a cold start cannot abort the surrounding transaction.
+Verified under 8 × 25 concurrent allocations: 200 of 200 unique and contiguous.
+In a gapless series, a missing number is evidence; a duplicate is a defect.
+
+**Tests run on the production database engine.** The suite runs on PostgreSQL,
+not SQLite, because the two do not store dates the same way — SQLite has no
+real `DATE` type, so a `date`-cast column round-trips as `"Y-m-d 00:00:00"` and
+date-range filters silently drop same-day boundary rows. Testing on the real
+engine keeps that class of bug from hiding behind a green suite.
+
+**Authorisation is server-side.** Roles are enforced by route middleware, and
+the sidebar filters itself to match. Hiding a link is presentation; the
+middleware is the control.
+
+**Posted records are immutable.** Corrections are made by reversing entries
+rather than editing history, so the audit trail is append-only. Fund cluster
+and date are frozen once a document number encoding them has been issued.
+
+213 tests cover the accounting behaviour. CI runs them on PostgreSQL along
+with Pint, Prettier, and ESLint on every push and pull request.
+
+See [DESIGN.md](DESIGN.md) for the full domain model and posting rules.
 
 ## Running the demo locally
 
@@ -93,7 +134,10 @@ the report and index controllers use `whereDate()` rather than a plain
 
 ## Tech stack
 
-Laravel 12, Inertia.js, Vue 3, TypeScript, Tailwind CSS.
+Laravel 12, Inertia.js, Vue 3, TypeScript, Tailwind CSS, PostgreSQL. Every
+dependency is open source; there are no closed components, no telemetry, and
+no phone-home. See [DPG.md](DPG.md) for the full assessment against the
+Digital Public Goods Standard.
 
 ## Contributing
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\AgencyProfile;
 use App\Models\FundCluster;
+use App\Support\Csv;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -13,6 +14,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TrialBalanceController extends Controller
 {
@@ -45,6 +47,32 @@ class TrialBalanceController extends Controller
             'rows' => $report['rows'],
             'totals' => $report['totals'],
         ]);
+    }
+
+    /**
+     * The same report as a CSV download, so figures can be reconciled in a
+     * spreadsheet and the data moved elsewhere without this software.
+     */
+    public function csv(Request $request): StreamedResponse
+    {
+        [, $fundCluster, $year, $month] = $this->resolveFilters($request);
+        $report = $this->buildReport($fundCluster?->id, $year, $month);
+        $asOf = Carbon::create($year, $month, 1)->endOfMonth();
+
+        $rows = array_map(static fn (array $row): array => [
+            $row['code'],
+            $row['title'],
+            $row['debit'],
+            $row['credit'],
+        ], $report['rows']);
+
+        $rows[] = ['', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
+
+        return Csv::download(
+            sprintf('trial-balance-%s-%s.csv', $fundCluster?->code ?? 'none', $asOf->format('Y-m')),
+            ['Account Code', 'Account Title', 'Debit', 'Credit'],
+            $rows,
+        );
     }
 
     /**

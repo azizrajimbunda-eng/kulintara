@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
-import { Printer } from 'lucide-vue-next';
+import { Download, Printer } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface AccountOption {
@@ -94,14 +94,17 @@ const applyFilters = () => {
     );
 };
 
-const printUrl = computed(() => {
+const reportParams = computed(() => {
     const params = new URLSearchParams();
     if (accountId.value) params.set('account_id', String(accountId.value));
     if (fundClusterId.value) params.set('fund_cluster_id', String(fundClusterId.value));
     params.set('date_from', dateFrom.value);
     params.set('date_to', dateTo.value);
-    return `/reports/general-ledger/print?${params.toString()}`;
+    return params.toString();
 });
+
+const printUrl = computed(() => `/reports/general-ledger/print?${reportParams.value}`);
+const csvUrl = computed(() => `/reports/general-ledger/csv?${reportParams.value}`);
 </script>
 
 <template>
@@ -114,15 +117,23 @@ const printUrl = computed(() => {
                     <h1 class="text-xl font-semibold">General Ledger</h1>
                     <p class="text-sm text-muted-foreground">Running-balance ledger of posted entries per account.</p>
                 </div>
-                <a
-                    v-if="account"
-                    :href="printUrl"
-                    target="_blank"
-                    class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-                >
-                    <Printer class="h-4 w-4" />
-                    Print
-                </a>
+                <div v-if="account" class="flex items-center gap-2">
+                    <a
+                        :href="csvUrl"
+                        class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                    >
+                        <Download class="h-4 w-4" />
+                        Export CSV
+                    </a>
+                    <a
+                        :href="printUrl"
+                        target="_blank"
+                        class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                    >
+                        <Printer class="h-4 w-4" />
+                        Print
+                    </a>
+                </div>
             </div>
 
             <div

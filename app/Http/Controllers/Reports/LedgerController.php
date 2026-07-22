@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\AgencyProfile;
 use App\Models\FundCluster;
+use App\Support\Csv;
 use App\Support\Decimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -14,6 +15,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LedgerController extends Controller
 {
@@ -54,6 +56,43 @@ class LedgerController extends Controller
             'dateTo' => $dateTo,
             'ledger' => $ledger,
         ]);
+    }
+
+    /**
+     * The same ledger as a CSV download, so figures can be reconciled in a
+     * spreadsheet and the data moved elsewhere without this software.
+     */
+    public function csv(Request $request): StreamedResponse
+    {
+        [, $account, , $fundCluster, $dateFrom, $dateTo] = $this->resolveFilters($request);
+        $ledger = $this->buildLedger($account, $fundCluster?->id, $dateFrom, $dateTo);
+
+        $rows = [['', '', 'Beginning balance', '', '', $ledger['beginning_balance']]];
+
+        foreach ($ledger['entries'] as $entry) {
+            $rows[] = [
+                $entry['date'],
+                $entry['jev_no'],
+                $entry['particulars'],
+                $entry['debit'],
+                $entry['credit'],
+                $entry['balance'],
+            ];
+        }
+
+        $rows[] = ['', '', 'TOTAL', $ledger['totals']['debit'], $ledger['totals']['credit'], ''];
+        $rows[] = ['', '', 'Ending balance', '', '', $ledger['ending_balance']];
+
+        return Csv::download(
+            sprintf(
+                'general-ledger-%s-%s-to-%s.csv',
+                $account?->code ?? 'none',
+                $dateFrom->toDateString(),
+                $dateTo->toDateString(),
+            ),
+            ['Date', 'JEV No.', 'Particulars', 'Debit', 'Credit', 'Balance'],
+            $rows,
+        );
     }
 
     /**

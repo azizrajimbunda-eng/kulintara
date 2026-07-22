@@ -4,7 +4,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { peso } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
-import { Printer } from 'lucide-vue-next';
+import { Download, Printer } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface FundCluster {
@@ -79,14 +79,17 @@ const applyFilters = () => {
     );
 };
 
-const printUrl = computed(() => {
+const reportParams = computed(() => {
     const params = new URLSearchParams();
     params.set('journal_type', journalType.value);
     if (fundClusterId.value) params.set('fund_cluster_id', String(fundClusterId.value));
     params.set('year', String(year.value));
     params.set('month', String(month.value));
-    return `/reports/journals/print?${params.toString()}`;
+    return params.toString();
 });
+
+const printUrl = computed(() => `/reports/journals/print?${reportParams.value}`);
+const csvUrl = computed(() => `/reports/journals/csv?${reportParams.value}`);
 
 const periodLabel = computed(() => `${monthNames[props.filters.month - 1]} ${props.filters.year}`);
 const journalTitle = computed(() => props.journalTypes[props.filters.journal_type] ?? 'Journal');
@@ -102,14 +105,23 @@ const journalTitle = computed(() => props.journalTypes[props.filters.journal_typ
                     <h1 class="text-xl font-semibold">{{ journalTitle }}</h1>
                     <p class="text-sm text-muted-foreground">Posted journal entry vouchers for {{ periodLabel }}.</p>
                 </div>
-                <a
-                    :href="printUrl"
-                    target="_blank"
-                    class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
-                >
-                    <Printer class="h-4 w-4" />
-                    Print
-                </a>
+                <div class="flex items-center gap-2">
+                    <a
+                        :href="csvUrl"
+                        class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                    >
+                        <Download class="h-4 w-4" />
+                        Export CSV
+                    </a>
+                    <a
+                        :href="printUrl"
+                        target="_blank"
+                        class="shadow-xs inline-flex h-9 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                    >
+                        <Printer class="h-4 w-4" />
+                        Print
+                    </a>
+                </div>
             </div>
 
             <div

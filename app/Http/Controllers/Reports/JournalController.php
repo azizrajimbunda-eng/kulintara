@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\AgencyProfile;
 use App\Models\FundCluster;
 use App\Models\JournalEntryVoucher;
+use App\Support\Csv;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class JournalController extends Controller
 {
@@ -58,6 +60,55 @@ class JournalController extends Controller
             'jevs' => $report['jevs'],
             'totals' => $report['totals'],
         ]);
+    }
+
+    /**
+     * The same journal as a CSV download, one row per journal entry line so
+     * the result is a flat table a spreadsheet can pivot and total.
+     */
+    public function csv(Request $request): StreamedResponse
+    {
+        [, $fundCluster, $journalType, $year, $month] = $this->resolveFilters($request);
+        $report = $this->buildReport($fundCluster?->id, $journalType, $year, $month);
+
+        $rows = [];
+
+        foreach ($report['jevs'] as $jev) {
+            foreach ($jev['lines'] as $line) {
+                $rows[] = [
+                    $jev['date'],
+                    $jev['jev_no'],
+                    $jev['particulars'],
+                    $line['account_code'],
+                    $line['account_title'],
+                    $line['particulars'],
+                    $line['debit'],
+                    $line['credit'],
+                ];
+            }
+        }
+
+        $rows[] = ['', '', '', '', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
+
+        return Csv::download(
+            sprintf(
+                '%s-%s-%s.csv',
+                strtolower($journalType),
+                $fundCluster?->code ?? 'none',
+                Carbon::create($year, $month, 1)->format('Y-m'),
+            ),
+            [
+                'Date',
+                'JEV No.',
+                'JEV Particulars',
+                'Account Code',
+                'Account Title',
+                'Line Particulars',
+                'Debit',
+                'Credit',
+            ],
+            $rows,
+        );
     }
 
     /**
