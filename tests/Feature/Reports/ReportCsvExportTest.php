@@ -255,3 +255,15 @@ it('neutralises formulas hidden behind leading whitespace', function () {
     expect($records[1][3])->toBe('  plain text');
     expect($records[1][4])->toBe('   ');
 });
+
+it('refuses a ledger export when no active fund cluster exists', function () {
+    // beforeEach seeds one active cluster; deactivate it so resolveContext
+    // has nothing to fall back to and $fundCluster resolves to null. Without
+    // the guard the export returns 200 and a zero ledger under a
+    // legitimate-looking filename.
+    $this->fundCluster->update(['is_active' => false]);
+
+    $this->actingAs($this->user)
+        ->get("/reports/general-ledger/csv?account_id={$this->cash->id}&date_from=2026-07-01&date_to=2026-07-31")
+        ->assertNotFound();
+});

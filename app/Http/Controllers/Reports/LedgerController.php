@@ -71,12 +71,13 @@ class LedgerController extends Controller
     {
         [$account, $fundCluster, $dateFrom, $dateTo] = $this->resolveContext($request);
 
-        // resolveContext defaults the fund cluster but deliberately does not
-        // default the account. Exporting without one would hand back a
-        // well-formed ledger of zeros that reads as a statement of no
-        // activity, which is worse than an error.
-        if ($account === null) {
-            abort(404, 'Select an account before exporting the general ledger.');
+        // A null account (none selected) or a null fund cluster (none active
+        // to fall back to) both make buildLedger return zeros. Emitting those
+        // as a CSV hands back a well-formed ledger of zeros under a
+        // legitimate-looking filename — a statement of no activity that is
+        // really an absence of context, which is worse than an error.
+        if ($account === null || $fundCluster === null) {
+            abort(404, 'Select an account and an active fund cluster before exporting the general ledger.');
         }
 
         $ledger = $this->buildLedger($account, $fundCluster?->id, $dateFrom, $dateTo);
