@@ -2,12 +2,16 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "kulintara/kulintara",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "An open source government accounting system modelled on the Philippine Government Accounting Manual (GAM), UACS, and COA document flows.",
     "keywords": [
-        "laravel",
-        "framework"
+        "accounting",
+        "government",
+        "gam",
+        "uacs",
+        "philippines",
+        "laravel"
     ],
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "require": {
         "php": "^8.2",
         "inertiajs/inertia-laravel": "^2.0",
@@ -47,11 +51,6 @@
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-        ],
-        "post-create-project-cmd": [
-            "@php artisan key:generate --ansi",
-            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-            "@php artisan migrate --graceful --ansi"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
