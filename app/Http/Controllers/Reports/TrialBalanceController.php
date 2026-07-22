@@ -52,25 +52,29 @@ class TrialBalanceController extends Controller
     /**
      * The same report as a CSV download, so figures can be reconciled in a
      * spreadsheet and the data moved elsewhere without this software.
+     *
+     * The leading Row Type column distinguishes account lines from the totals
+     * line. Without it a SUM or pivot over the amount columns silently counts
+     * the totals row as another account and reports double the real figure.
      */
     public function csv(Request $request): StreamedResponse
     {
         [, $fundCluster, $year, $month] = $this->resolveFilters($request);
         $report = $this->buildReport($fundCluster?->id, $year, $month);
-        $asOf = Carbon::create($year, $month, 1)->endOfMonth();
 
         $rows = array_map(static fn (array $row): array => [
+            'detail',
             $row['code'],
             $row['title'],
             $row['debit'],
             $row['credit'],
         ], $report['rows']);
 
-        $rows[] = ['', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
+        $rows[] = ['total', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
 
         return Csv::download(
-            sprintf('trial-balance-%s-%s.csv', $fundCluster?->code ?? 'none', $asOf->format('Y-m')),
-            ['Account Code', 'Account Title', 'Debit', 'Credit'],
+            sprintf('trial-balance-%s-%04d-%02d.csv', $fundCluster?->code ?? 'none', $year, $month),
+            ['Row Type', 'Account Code', 'Account Title', 'Debit', 'Credit'],
             $rows,
         );
     }

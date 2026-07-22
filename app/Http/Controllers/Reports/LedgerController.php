@@ -61,16 +61,30 @@ class LedgerController extends Controller
     /**
      * The same ledger as a CSV download, so figures can be reconciled in a
      * spreadsheet and the data moved elsewhere without this software.
+     *
+     * The leading Row Type column distinguishes posting lines from the
+     * balance and totals lines. Without it a SUM or pivot over the amount
+     * columns silently counts those lines as postings.
      */
     public function csv(Request $request): StreamedResponse
     {
         [, $account, , $fundCluster, $dateFrom, $dateTo] = $this->resolveFilters($request);
+
+        // resolveFilters defaults the fund cluster but deliberately does not
+        // default the account. Exporting without one would hand back a
+        // well-formed ledger of zeros that reads as a statement of no
+        // activity, which is worse than an error.
+        if ($account === null) {
+            abort(404, 'Select an account before exporting the general ledger.');
+        }
+
         $ledger = $this->buildLedger($account, $fundCluster?->id, $dateFrom, $dateTo);
 
-        $rows = [['', '', 'Beginning balance', '', '', $ledger['beginning_balance']]];
+        $rows = [['beginning', '', '', 'Beginning balance', '', '', $ledger['beginning_balance']]];
 
         foreach ($ledger['entries'] as $entry) {
             $rows[] = [
+                'detail',
                 $entry['date'],
                 $entry['jev_no'],
                 $entry['particulars'],
@@ -80,17 +94,17 @@ class LedgerController extends Controller
             ];
         }
 
-        $rows[] = ['', '', 'TOTAL', $ledger['totals']['debit'], $ledger['totals']['credit'], ''];
-        $rows[] = ['', '', 'Ending balance', '', '', $ledger['ending_balance']];
+        $rows[] = ['total', '', '', 'TOTAL', $ledger['totals']['debit'], $ledger['totals']['credit'], ''];
+        $rows[] = ['ending', '', '', 'Ending balance', '', '', $ledger['ending_balance']];
 
         return Csv::download(
             sprintf(
                 'general-ledger-%s-%s-to-%s.csv',
-                $account?->code ?? 'none',
+                $account->code,
                 $dateFrom->toDateString(),
                 $dateTo->toDateString(),
             ),
-            ['Date', 'JEV No.', 'Particulars', 'Debit', 'Credit', 'Balance'],
+            ['Row Type', 'Date', 'JEV No.', 'Particulars', 'Debit', 'Credit', 'Balance'],
             $rows,
         );
     }

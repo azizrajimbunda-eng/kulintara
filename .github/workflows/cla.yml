@@ -50,5 +50,9 @@ jobs:
           custom-pr-sign-comment: I have read the CLA document and I hereby sign the CLA
           custom-allsigned-prcomment: >-
             All contributors have signed the CLA. Thanks!
-          # The maintainer holds the copyright already, and bots author nothing.
-          allowlist: ${{ github.repository_owner }},bot*,dependabot[bot]
+          # The maintainer holds the copyright already, and bots author
+          # nothing. Listed explicitly rather than as a `bot*` glob — that is
+          # matched against the username, so it would also exempt any human
+          # logged in as botond, botanist, bothra, and so on, silently
+          # defeating the gate this workflow exists to be.
+          allowlist: ${{ github.repository_owner }},dependabot[bot],github-actions[bot],renovate[bot]

@@ -29,8 +29,17 @@
             same-day boundary rows. Testing on the production driver keeps that
             class of bug from hiding behind a green suite.
         -->
-        <env name="DB_CONNECTION" value="pgsql"/>
-        <env name="DB_DATABASE" value="barmm_uas_test"/>
+        <!--
+            force="true" is load-bearing. Without it PHPUnit only applies an
+            <env> when the variable is absent from the environment, so an
+            exported DB_DATABASE (direnv, docker-compose, a habit of prefixing
+            the command) would win and RefreshDatabase would run
+            migrate:fresh — dropping every table — against whatever database
+            that named. Harmless when this was in-memory SQLite; not harmless
+            against a persistent server.
+        -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="barmm_uas_test" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

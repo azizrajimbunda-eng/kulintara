@@ -65,6 +65,10 @@ class JournalController extends Controller
     /**
      * The same journal as a CSV download, one row per journal entry line so
      * the result is a flat table a spreadsheet can pivot and total.
+     *
+     * The leading Row Type column distinguishes posting lines from the totals
+     * line, so filtering to "detail" before summing gives the real figure
+     * rather than double it.
      */
     public function csv(Request $request): StreamedResponse
     {
@@ -76,6 +80,7 @@ class JournalController extends Controller
         foreach ($report['jevs'] as $jev) {
             foreach ($jev['lines'] as $line) {
                 $rows[] = [
+                    'detail',
                     $jev['date'],
                     $jev['jev_no'],
                     $jev['particulars'],
@@ -88,16 +93,18 @@ class JournalController extends Controller
             }
         }
 
-        $rows[] = ['', '', '', '', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
+        $rows[] = ['total', '', '', '', '', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
 
         return Csv::download(
             sprintf(
-                '%s-%s-%s.csv',
+                '%s-%s-%04d-%02d.csv',
                 strtolower($journalType),
                 $fundCluster?->code ?? 'none',
-                Carbon::create($year, $month, 1)->format('Y-m'),
+                $year,
+                $month,
             ),
             [
+                'Row Type',
                 'Date',
                 'JEV No.',
                 'JEV Particulars',
