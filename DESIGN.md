@@ -6,7 +6,8 @@ COA's **Government Accounting Manual (GAM) for NGAs**: Revised Chart of Accounts
 object codes), fund-cluster bookkeeping, JEV-driven double entry, GAM journals and reports.
 
 **Stack**: Laravel 12, Inertia v2, Vue 3 (`<script setup lang="ts">`), Tailwind v4,
-shadcn-vue components (`resources/js/components/ui/*`), SQLite (dev) / MySQL (prod-ready).
+shadcn-vue components (`resources/js/components/ui/*`), PostgreSQL (development,
+tests, and production alike — see the README on why the suite does not run on SQLite).
 
 This document is the **authoritative contract**. Implementation agents follow it exactly:
 same table names, column names, enum values, routes, and file paths.
@@ -17,7 +18,8 @@ same table names, column names, enum values, routes, and file paths.
 
 ### 1.1 Reference data
 
-**`agency_profiles`** — single row (id=1), the deploying agency's identity.
+**`agency_profiles`** — single row, the deploying agency's identity. Resolved as the
+first row rather than a pinned id, so a drifted sequence cannot duplicate the profile.
 - `agency_name` string, `agency_code` string(20) nullable, `address` text nullable,
   `head_of_agency` string nullable, `head_position` string nullable,
   `chief_accountant` string nullable, `logo_path` string nullable, timestamps.
