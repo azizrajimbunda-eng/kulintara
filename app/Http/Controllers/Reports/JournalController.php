@@ -8,6 +8,7 @@ use App\Models\FundCluster;
 use App\Models\JournalEntryVoucher;
 use App\Support\Csv;
 use Carbon\Carbon;
+use Generator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -75,26 +76,6 @@ class JournalController extends Controller
         [, $fundCluster, $journalType, $year, $month] = $this->resolveFilters($request);
         $report = $this->buildReport($fundCluster?->id, $journalType, $year, $month);
 
-        $rows = [];
-
-        foreach ($report['jevs'] as $jev) {
-            foreach ($jev['lines'] as $line) {
-                $rows[] = [
-                    'detail',
-                    $jev['date'],
-                    $jev['jev_no'],
-                    $jev['particulars'],
-                    $line['account_code'],
-                    $line['account_title'],
-                    $line['particulars'],
-                    $line['debit'],
-                    $line['credit'],
-                ];
-            }
-        }
-
-        $rows[] = ['total', '', '', '', '', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
-
         return Csv::download(
             sprintf(
                 '%s-%s-%04d-%02d.csv',
@@ -114,8 +95,36 @@ class JournalController extends Controller
                 'Debit',
                 'Credit',
             ],
-            $rows,
+            self::reportRows($report),
         );
+    }
+
+    /**
+     * Yield the export a row at a time rather than building a third full copy
+     * of the month beside the models and the nested array buildReport holds.
+     *
+     * @param  array{jevs: list<array<string, mixed>>, totals: array{debit: string, credit: string}}  $report
+     * @return Generator<int, list<string|null>>
+     */
+    private static function reportRows(array $report): Generator
+    {
+        foreach ($report['jevs'] as $jev) {
+            foreach ($jev['lines'] as $line) {
+                yield [
+                    'detail',
+                    $jev['date'],
+                    $jev['jev_no'],
+                    $jev['particulars'],
+                    $line['account_code'],
+                    $line['account_title'],
+                    $line['particulars'],
+                    $line['debit'],
+                    $line['credit'],
+                ];
+            }
+        }
+
+        yield ['total', '', '', '', '', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
     }
 
     /**

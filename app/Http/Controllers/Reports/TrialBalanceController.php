@@ -8,6 +8,7 @@ use App\Models\FundCluster;
 use App\Support\Csv;
 use App\Support\Decimal;
 use Carbon\Carbon;
+use Generator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -62,21 +63,27 @@ class TrialBalanceController extends Controller
         [, $fundCluster, $year, $month] = $this->resolveFilters($request);
         $report = $this->buildReport($fundCluster?->id, $year, $month);
 
-        $rows = array_map(static fn (array $row): array => [
-            'detail',
-            $row['code'],
-            $row['title'],
-            $row['debit'],
-            $row['credit'],
-        ], $report['rows']);
-
-        $rows[] = ['total', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
-
         return Csv::download(
             sprintf('trial-balance-%s-%04d-%02d.csv', $fundCluster?->code ?? 'none', $year, $month),
             ['Row Type', 'Account Code', 'Account Title', 'Debit', 'Credit'],
-            $rows,
+            self::reportRows($report),
         );
+    }
+
+    /**
+     * Yield the export a row at a time rather than building a second full
+     * copy of the report beside the one buildReport already holds.
+     *
+     * @param  array{rows: list<array{code: string, title: string, debit: string, credit: string}>, totals: array{debit: string, credit: string}}  $report
+     * @return Generator<int, list<string>>
+     */
+    private static function reportRows(array $report): Generator
+    {
+        foreach ($report['rows'] as $row) {
+            yield ['detail', $row['code'], $row['title'], $row['debit'], $row['credit']];
+        }
+
+        yield ['total', '', 'TOTAL', $report['totals']['debit'], $report['totals']['credit']];
     }
 
     /**

@@ -1,66 +1,7 @@
 <?php
 
-use App\Models\Account;
-use App\Models\FundCluster;
-use App\Models\JournalEntryVoucher;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
-
-function jrn_fundCluster(string $code = '01', string $name = 'Regular Agency Fund'): FundCluster
-{
-    return FundCluster::create(['code' => $code, 'name' => $name, 'is_active' => true]);
-}
-
-function jrn_account(string $code, array $overrides = []): Account
-{
-    return Account::create(array_merge([
-        'code' => $code,
-        'title' => "Account {$code}",
-        'account_group' => 'asset',
-        'normal_balance' => 'debit',
-        'is_contra' => false,
-        'is_postable' => true,
-        'is_active' => true,
-    ], $overrides));
-}
-
-/**
- * @param  list<array{account_id: int, debit?: string, credit?: string}>  $lines
- */
-function jrn_jev(
-    FundCluster $fundCluster,
-    User $user,
-    array $lines,
-    string $date,
-    string $journalType = 'GJ',
-    string $status = 'posted',
-): JournalEntryVoucher {
-    static $counter = 0;
-    $counter++;
-
-    $jev = JournalEntryVoucher::create([
-        'jev_no' => sprintf('%s-2026-07-5%03d', $fundCluster->code, $counter),
-        'fund_cluster_id' => $fundCluster->id,
-        'date' => $date,
-        'particulars' => "Journal test entry {$counter}",
-        'journal_type' => $journalType,
-        'status' => $status,
-        'prepared_by' => $user->id,
-        'posted_by' => $status === 'posted' ? $user->id : null,
-        'posted_at' => $status === 'posted' ? now() : null,
-    ]);
-
-    foreach (array_values($lines) as $index => $line) {
-        $jev->lines()->create([
-            'account_id' => $line['account_id'],
-            'debit' => $line['debit'] ?? '0.00',
-            'credit' => $line['credit'] ?? '0.00',
-            'line_no' => $index + 1,
-        ]);
-    }
-
-    return $jev;
-}
 
 it('redirects guests to the login page', function () {
     $this->get('/reports/journals')->assertRedirect('/login');
@@ -82,30 +23,30 @@ it('renders with defaults for a viewer even when no fund clusters exist', functi
 
 it('lists posted jevs of the selected type and month chronologically', function () {
     $viewer = User::factory()->create();
-    $fundCluster = jrn_fundCluster();
+    $fundCluster = report_fundCluster();
 
-    $cash = jrn_account('10101010');
-    $income = jrn_account('40202010', ['account_group' => 'income', 'normal_balance' => 'credit']);
+    $cash = report_account('10101010');
+    $income = report_account('40202010', ['account_group' => 'income', 'normal_balance' => 'credit']);
 
-    $later = jrn_jev($fundCluster, $viewer, [
+    $later = report_jev($fundCluster, $viewer, [
         ['account_id' => $cash->id, 'debit' => '800.00'],
         ['account_id' => $income->id, 'credit' => '800.00'],
     ], '2026-07-10', 'CRJ');
-    $earlier = jrn_jev($fundCluster, $viewer, [
+    $earlier = report_jev($fundCluster, $viewer, [
         ['account_id' => $cash->id, 'debit' => '200.00'],
         ['account_id' => $income->id, 'credit' => '200.00'],
     ], '2026-07-05', 'CRJ');
 
     // Excluded: other journal type, other month, draft.
-    jrn_jev($fundCluster, $viewer, [
+    report_jev($fundCluster, $viewer, [
         ['account_id' => $cash->id, 'debit' => '111.00'],
         ['account_id' => $income->id, 'credit' => '111.00'],
     ], '2026-07-12', 'GJ');
-    jrn_jev($fundCluster, $viewer, [
+    report_jev($fundCluster, $viewer, [
         ['account_id' => $cash->id, 'debit' => '222.00'],
         ['account_id' => $income->id, 'credit' => '222.00'],
     ], '2026-06-20', 'CRJ');
-    jrn_jev($fundCluster, $viewer, [
+    report_jev($fundCluster, $viewer, [
         ['account_id' => $cash->id, 'debit' => '333.00'],
         ['account_id' => $income->id, 'credit' => '333.00'],
     ], '2026-07-15', 'CRJ', 'draft');
@@ -135,7 +76,7 @@ it('lists posted jevs of the selected type and month chronologically', function 
 
 it('falls back to the general journal for an unknown journal type', function () {
     $viewer = User::factory()->create();
-    jrn_fundCluster();
+    report_fundCluster();
 
     $this->actingAs($viewer)
         ->get('/reports/journals?journal_type=BOGUS')
@@ -145,12 +86,12 @@ it('falls back to the general journal for an unknown journal type', function () 
 
 it('renders the print view with jev details', function () {
     $viewer = User::factory()->create();
-    $fundCluster = jrn_fundCluster();
+    $fundCluster = report_fundCluster();
 
-    $cash = jrn_account('10101010');
-    $income = jrn_account('40202010', ['account_group' => 'income', 'normal_balance' => 'credit']);
+    $cash = report_account('10101010');
+    $income = report_account('40202010', ['account_group' => 'income', 'normal_balance' => 'credit']);
 
-    $jev = jrn_jev($fundCluster, $viewer, [
+    $jev = report_jev($fundCluster, $viewer, [
         ['account_id' => $cash->id, 'debit' => '1234.56'],
         ['account_id' => $income->id, 'credit' => '1234.56'],
     ], '2026-07-10', 'CRJ');

@@ -9,6 +9,7 @@ use App\Models\FundCluster;
 use App\Support\Csv;
 use App\Support\Decimal;
 use Carbon\Carbon;
+use Generator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -45,7 +46,7 @@ class LedgerController extends Controller
 
     public function print(Request $request): View
     {
-        [, $account, , $fundCluster, $dateFrom, $dateTo] = $this->resolveFilters($request);
+        [$account, $fundCluster, $dateFrom, $dateTo] = $this->resolveContext($request);
         $ledger = $this->buildLedger($account, $fundCluster?->id, $dateFrom, $dateTo);
 
         return view('print.general-ledger', [
@@ -68,9 +69,9 @@ class LedgerController extends Controller
      */
     public function csv(Request $request): StreamedResponse
     {
-        [, $account, , $fundCluster, $dateFrom, $dateTo] = $this->resolveFilters($request);
+        [$account, $fundCluster, $dateFrom, $dateTo] = $this->resolveContext($request);
 
-        // resolveFilters defaults the fund cluster but deliberately does not
+        // resolveContext defaults the fund cluster but deliberately does not
         // default the account. Exporting without one would hand back a
         // well-formed ledger of zeros that reads as a statement of no
         // activity, which is worse than an error.
@@ -80,10 +81,31 @@ class LedgerController extends Controller
 
         $ledger = $this->buildLedger($account, $fundCluster?->id, $dateFrom, $dateTo);
 
-        $rows = [['beginning', '', '', 'Beginning balance', '', '', $ledger['beginning_balance']]];
+        return Csv::download(
+            sprintf(
+                'general-ledger-%s-%s-to-%s.csv',
+                $account->code,
+                $dateFrom->toDateString(),
+                $dateTo->toDateString(),
+            ),
+            ['Row Type', 'Date', 'JEV No.', 'Particulars', 'Debit', 'Credit', 'Balance'],
+            self::ledgerRows($ledger),
+        );
+    }
+
+    /**
+     * Yield the export a row at a time rather than building a second full
+     * copy of the ledger beside the one buildLedger already holds.
+     *
+     * @param  array{beginning_balance: string, entries: list<array<string, string|null>>, totals: array{debit: string, credit: string}, ending_balance: string}  $ledger
+     * @return Generator<int, list<string|null>>
+     */
+    private static function ledgerRows(array $ledger): Generator
+    {
+        yield ['beginning', '', '', 'Beginning balance', '', '', $ledger['beginning_balance']];
 
         foreach ($ledger['entries'] as $entry) {
-            $rows[] = [
+            yield [
                 'detail',
                 $entry['date'],
                 $entry['jev_no'],
@@ -94,23 +116,60 @@ class LedgerController extends Controller
             ];
         }
 
-        $rows[] = ['total', '', '', 'TOTAL', $ledger['totals']['debit'], $ledger['totals']['credit'], ''];
-        $rows[] = ['ending', '', '', 'Ending balance', '', '', $ledger['ending_balance']];
-
-        return Csv::download(
-            sprintf(
-                'general-ledger-%s-%s-to-%s.csv',
-                $account->code,
-                $dateFrom->toDateString(),
-                $dateTo->toDateString(),
-            ),
-            ['Row Type', 'Date', 'JEV No.', 'Particulars', 'Debit', 'Credit', 'Balance'],
-            $rows,
-        );
+        yield ['total', '', '', 'TOTAL', $ledger['totals']['debit'], $ledger['totals']['credit'], ''];
+        yield ['ending', '', '', 'Ending balance', '', '', $ledger['ending_balance']];
     }
 
     /**
-     * Resolve the account/fund-cluster pickers and the validated date range.
+     * The widest span a single ledger request may cover.
+     *
+     * A ledger has no natural bound — date_from and date_to come straight
+     * from the query string, so `?date_from=2000-01-01&date_to=2100-12-31`
+     * asks for every posting ever made against the account. The page echoes
+     * the resolved dates back, so a clamped range is visible rather than
+     * silent.
+     */
+    private const MAX_RANGE_DAYS = 366;
+
+    /**
+     * Resolve the selected account, fund cluster and date range.
+     *
+     * Deliberately separate from resolveFilters(): print and CSV need this
+     * much and nothing more, while loading the picker lists means reading the
+     * entire chart of accounts — over a thousand rows for a full Philippine
+     * RCA — and throwing it away.
+     *
+     * @return array{0: Account|null, 1: FundCluster|null, 2: Carbon, 3: Carbon}
+     */
+    private function resolveContext(Request $request): array
+    {
+        $account = Account::query()
+            ->whereKey((int) $request->input('account_id'))
+            ->first(['id', 'code', 'title', 'normal_balance']);
+
+        $activeClusters = FundCluster::query()->where('is_active', true);
+
+        $fundCluster = (clone $activeClusters)
+            ->whereKey((int) $request->input('fund_cluster_id'))
+            ->first(['id', 'code', 'name'])
+            ?? $activeClusters->orderBy('code')->first(['id', 'code', 'name']);
+
+        $dateFrom = $this->parseDate($request->input('date_from')) ?? now()->startOfMonth();
+        $dateTo = $this->parseDate($request->input('date_to')) ?? now()->endOfMonth();
+
+        if ($dateFrom->gt($dateTo)) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+
+        if ($dateFrom->diffInDays($dateTo) > self::MAX_RANGE_DAYS) {
+            $dateFrom = $dateTo->copy()->subDays(self::MAX_RANGE_DAYS);
+        }
+
+        return [$account, $fundCluster, $dateFrom, $dateTo];
+    }
+
+    /**
+     * The above, plus the picker lists the index page needs.
      *
      * @return array{
      *     0: Collection<int, Account>,
@@ -123,26 +182,16 @@ class LedgerController extends Controller
      */
     private function resolveFilters(Request $request): array
     {
+        [$account, $fundCluster, $dateFrom, $dateTo] = $this->resolveContext($request);
+
         $accounts = Account::query()
             ->orderBy('code')
             ->get(['id', 'code', 'title', 'normal_balance']);
-
-        $account = $accounts->firstWhere('id', (int) $request->input('account_id'));
 
         $fundClusters = FundCluster::query()
             ->where('is_active', true)
             ->orderBy('code')
             ->get(['id', 'code', 'name']);
-
-        $fundCluster = $fundClusters->firstWhere('id', (int) $request->input('fund_cluster_id'))
-            ?? $fundClusters->first();
-
-        $dateFrom = $this->parseDate($request->input('date_from')) ?? now()->startOfMonth();
-        $dateTo = $this->parseDate($request->input('date_to')) ?? now()->endOfMonth();
-
-        if ($dateFrom->gt($dateTo)) {
-            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
-        }
 
         return [$accounts, $account, $fundClusters, $fundCluster, $dateFrom, $dateTo];
     }
