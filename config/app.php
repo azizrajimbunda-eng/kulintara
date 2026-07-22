@@ -17,6 +17,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Source Code URL
+    |--------------------------------------------------------------------------
+    |
+    | Where users of this instance can obtain its source code. The AGPL
+    | (section 13) requires that anyone who runs a MODIFIED version and lets
+    | users interact with it over a network offer those users the source of
+    | the version they are actually using. If you have modified this software,
+    | point this at your own repository, not the upstream one. Set it to null
+    | to hide the link.
+    |
+    */
+
+    'source_url' => env('APP_SOURCE_URL', 'https://github.com/azizrajimbunda-eng/kulintara'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

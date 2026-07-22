@@ -1,4 +1,4 @@
-# BARMM Unified Accounting System (UAS) — Design Contract
+# Kulintara — Unified Accounting System — Design Contract
 
 Single-agency accounting system for BARMM Government Ministries, Offices and Agencies.
 Each ministry/office/agency deploys its **own instance** (no multi-tenancy). Books follow

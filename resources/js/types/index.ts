@@ -20,6 +20,8 @@ export type UserRole = 'admin' | 'accountant' | 'cashier' | 'budget_officer' | '
 
 export interface SharedData {
     name: string;
+    /** Where this instance's source can be obtained, per AGPL section 13. */
+    sourceUrl: string | null;
     quote: { message: string; author: string };
     auth: Auth;
     flash: {

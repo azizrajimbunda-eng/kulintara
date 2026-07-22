@@ -1,4 +1,4 @@
-# Unified Accounting System — Demonstration Prototype
+# Kulintara™ — Unified Accounting System
 
 A demonstration prototype of a unified government accounting system designed
 around the accounting framework used by Philippine public-sector agencies:

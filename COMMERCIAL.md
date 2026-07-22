@@ -1,6 +1,6 @@
 # Commercial licensing and services
 
-The Unified Accounting System is free software under the
+Kulintara is free software under the
 [GNU AGPL v3](LICENSE). You may run it, study it, modify it, and share it,
 at no cost and without asking permission. For most people — agencies
 evaluating it, developers learning from it, researchers studying Philippine

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in the Unified Accounting System.
+Thanks for your interest in Kulintara.
 
 Before anything else, please read the regulatory note in [NOTICE](NOTICE).
 This is a demonstration prototype of a government accounting system that

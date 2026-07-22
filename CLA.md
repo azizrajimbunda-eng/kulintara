@@ -33,8 +33,8 @@ or idea. Issues are genuinely useful and carry no agreement requirement.
 
 ## Harmony Individual Contributor License Agreement v1.0
 
-Thank you for your interest in contributing to the **Unified Accounting
-System**, maintained by **Aziz Rajim Bunda** ("We" or "Us").
+Thank you for your interest in contributing to **Kulintara**, maintained by
+**Aziz Rajim Bunda** ("We" or "Us").
 
 This contributor agreement ("Agreement") documents the rights granted by
 contributors to Us. To make this document effective, please sign it and send

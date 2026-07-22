@@ -1,4 +1,4 @@
-Unified Accounting System — Demonstration Prototype
+Kulintara™ — Unified Accounting System (Demonstration Prototype)
 Copyright (c) 2026 Aziz Rajim Bunda
 
 This program is free software: you can redistribute it and/or modify it
@@ -54,10 +54,22 @@ coincidental.
 
 TRADEMARKS
 
+"Kulintara" and the Kulintara logo are trademarks of Aziz Rajim Bunda.
+
 The AGPL covers the source code. It does not grant permission to use the
 project name, logo, or other marks of the copyright holder to endorse or
 promote derived products. Forks and derivative works should carry their
 own distinct name.
+
+You may state accurately that your product is "built on Kulintara", "a
+fork of Kulintara", or "compatible with Kulintara". You may not name your
+fork Kulintara, use the mark as your own product or company name, or imply
+that the copyright holder endorses, sponsors, or supports it.
+
+The name is used and claimed as an unregistered mark. Note that under the
+Philippine Intellectual Property Code (Republic Act No. 8293), trademark
+rights are acquired through registration on a first-to-file basis rather
+than through use.
 
 
 COMMERCIAL LICENSING

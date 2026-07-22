@@ -12,6 +12,7 @@ import {
     Building2,
     CalendarDays,
     ClipboardList,
+    Code2,
     Contact,
     CreditCard,
     FileText,
@@ -94,13 +95,29 @@ const navGroups = computed<NavGroupItem[]>(() => {
         .filter((group) => group.items.length > 0);
 });
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'COA GAM for NGAs',
-        href: 'https://www.coa.gov.ph',
-        icon: BookOpen,
-    },
-];
+// The source link satisfies AGPL section 13, which requires that users
+// interacting with the software over a network be offered its source. It reads
+// from config so an operator running a modified build points at their own
+// repository rather than upstream.
+const footerNavItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [
+        {
+            title: 'COA GAM for NGAs',
+            href: 'https://www.coa.gov.ph',
+            icon: BookOpen,
+        },
+    ];
+
+    if (page.props.sourceUrl) {
+        items.push({
+            title: 'Source code (AGPL)',
+            href: page.props.sourceUrl,
+            icon: Code2,
+        });
+    }
+
+    return items;
+});
 </script>
 
 <template>
