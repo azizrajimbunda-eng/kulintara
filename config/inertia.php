@@ -64,14 +64,23 @@ return [
     | full user list — so on a shared agency workstation, pressing Back after
     | logout would re-render them for whoever is sitting there next.
     |
-    | Encrypting history ties that state to the session; AuthenticatedSession
-    | Controller clears it on logout.
+    | Encryption is OFF by default, deliberately. It depends on the Web Crypto
+    | API, which browsers expose only in a secure context — HTTPS or
+    | localhost. On a plain-HTTP deployment, which is what an agency intranet
+    | typically is, @inertiajs/core cannot mint a key and its encrypt path
+    | rejects rather than degrading, so enabling this by default risks
+    | breaking navigation on exactly the deployments this software targets.
+    |
+    | Turn it on with INERTIA_ENCRYPT_HISTORY=true once the instance is served
+    | over HTTPS. The logout protection does not depend on it:
+    | AuthenticatedSessionController calls Inertia::clearHistory() regardless,
+    | which discards the stored state whether or not it was encrypted.
     |
     */
 
     'history' => [
 
-        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', true),
+        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', false),
 
     ],
 

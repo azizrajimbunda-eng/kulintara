@@ -37,7 +37,8 @@ carries no such requirement.
 
 ## Getting set up
 
-Requires PHP 8.3+, Node, and PostgreSQL. See the README for the full walk-
+Requires PHP 8.2+ with the `bcmath` and `pdo_pgsql` extensions, Node, and
+PostgreSQL. See the README for the full walk-
 through; the short version:
 
 ```bash

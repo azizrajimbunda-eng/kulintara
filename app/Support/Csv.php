@@ -20,7 +20,13 @@ final class Csv
      * than as text, including the tab and carriage return that Excel strips
      * before deciding.
      */
-    private const FORMULA_TRIGGERS = ['=', '+', '-', '@', "\t", "\r"];
+    /**
+     * Tab and carriage return are deliberately absent: they are whitespace,
+     * so the leading-whitespace strip below removes them before the first
+     * significant character is inspected. Listing them here would be
+     * unreachable code implying a rule that is never applied.
+     */
+    private const FORMULA_TRIGGERS = ['=', '+', '-', '@'];
 
     /**
      * @param  list<string>  $headers
@@ -74,11 +80,23 @@ final class Csv
             return $value;
         }
 
-        // Inspect the first non-whitespace character, not the first character.
+        // Inspect the first significant character, not the first byte.
         // Whether a spreadsheet trims " =SUM(A1)" before deciding the cell is
         // a formula varies by application and importer, so leading whitespace
-        // must not be a way around this.
-        $trimmed = ltrim($value);
+        // must not be a way around this — and ltrim() alone is not enough,
+        // because its default charlist is ASCII only. A non-breaking space or
+        // a form feed ahead of the "=" would sail straight through.
+        //
+        // \p{Z} covers every Unicode separator, \p{C} the control and format
+        // characters including form feed and zero-width marks.
+        $trimmed = preg_replace('/^[\p{Z}\p{C}\s]+/u', '', $value);
+
+        if ($trimmed === null) {
+            // Invalid UTF-8: preg_replace bails. Fall back to the conservative
+            // reading and treat the raw value as suspect rather than trusting
+            // a string the regex engine could not parse.
+            $trimmed = ltrim($value);
+        }
 
         if ($trimmed === '') {
             return $value;

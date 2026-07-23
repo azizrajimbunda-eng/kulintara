@@ -61,10 +61,18 @@ class TrialBalanceController extends Controller
     public function csv(Request $request): StreamedResponse
     {
         [, $fundCluster, $year, $month] = $this->resolveFilters($request);
-        $report = $this->buildReport($fundCluster?->id, $year, $month);
+
+        // With no active fund cluster buildReport returns zeros, and a CSV of
+        // those reads as a real trial balance rather than an absence of
+        // context. Matches the general-ledger export.
+        if ($fundCluster === null) {
+            abort(404, 'Select an active fund cluster before exporting the trial balance.');
+        }
+
+        $report = $this->buildReport($fundCluster->id, $year, $month);
 
         return Csv::download(
-            sprintf('trial-balance-%s-%04d-%02d.csv', $fundCluster?->code ?? 'none', $year, $month),
+            sprintf('trial-balance-%s-%04d-%02d.csv', $fundCluster->code, $year, $month),
             ['Row Type', 'Account Code', 'Account Title', 'Debit', 'Credit'],
             self::reportRows($report),
         );

@@ -79,14 +79,16 @@ middleware is the control.
 rather than editing history, so the audit trail is append-only. Fund cluster
 and date are frozen once a document number encoding them has been issued.
 
-213 tests cover the accounting behaviour. CI runs them on PostgreSQL along
+226 tests cover the accounting behaviour. CI runs them on PostgreSQL along
 with Pint, Prettier, and ESLint on every push and pull request.
 
 See [DESIGN.md](DESIGN.md) for the full domain model and posting rules.
 
 ## Running the demo locally
 
-Requires PHP 8.3+, Node, and PostgreSQL (any recent version).
+Requires PHP 8.2+ with the `bcmath` and `pdo_pgsql` extensions, Node, and
+PostgreSQL (any recent version). `composer install` refuses to proceed
+without those extensions — money is handled with bcmath, never floats.
 
 ```bash
 composer install && npm install
@@ -99,10 +101,14 @@ composer run dev
 On a Homebrew Postgres install the role is your macOS username; on most
 Linux/packaged installs it is `postgres` (the `.env.example` default).
 
-Use PostgreSQL even for a throwaway look. SQLite has no real `DATE` type, so
-`date`-cast columns round-trip as `"Y-m-d 00:00:00"` and date-range filters
-silently drop same-day boundary rows — a demo on SQLite shows report totals
-that are quietly wrong, which is worse than not running at all.
+Use PostgreSQL even for a throwaway look. Nothing is tested against anything
+else — the suite refuses to run on another driver — so SQLite is unexercised
+territory rather than a supported fallback. The concrete hazard is that SQLite
+has no real `DATE` type, so `date`-cast columns round-trip as
+`"Y-m-d 00:00:00"`. The report controllers work around this with `whereDate()`
+and so return correct figures today, but any new query written with a plain
+`where()` comparison would silently drop same-day boundary rows on SQLite
+while behaving correctly on Postgres.
 
 Then open http://127.0.0.1:8000 and log in with one of the seeded demo
 accounts (password is `password` for all):

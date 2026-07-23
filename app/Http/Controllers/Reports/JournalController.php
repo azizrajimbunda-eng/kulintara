@@ -74,13 +74,21 @@ class JournalController extends Controller
     public function csv(Request $request): StreamedResponse
     {
         [, $fundCluster, $journalType, $year, $month] = $this->resolveFilters($request);
-        $report = $this->buildReport($fundCluster?->id, $journalType, $year, $month);
+
+        // With no active fund cluster buildReport returns zeros, and a CSV of
+        // those reads as a real journal rather than an absence of context.
+        // Matches the general-ledger export.
+        if ($fundCluster === null) {
+            abort(404, 'Select an active fund cluster before exporting the journal.');
+        }
+
+        $report = $this->buildReport($fundCluster->id, $journalType, $year, $month);
 
         return Csv::download(
             sprintf(
                 '%s-%s-%04d-%02d.csv',
                 strtolower($journalType),
-                $fundCluster?->code ?? 'none',
+                $fundCluster->code,
                 $year,
                 $month,
             ),

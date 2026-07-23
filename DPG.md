@@ -92,7 +92,7 @@ standard PostgreSQL, readable with any client.
   document-numbering scheme.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — development setup, tooling, house style.
 - [SECURITY.md](SECURITY.md) — vulnerability disclosure process.
-- Inline documentation throughout, with 213 automated tests serving as
+- Inline documentation throughout, with 226 automated tests serving as
   executable specification of the accounting behaviour.
 
 ## 6. Mechanism for extracting data
@@ -106,7 +106,10 @@ format readable without this software or any commercial product:
 | General ledger | `/reports/general-ledger/csv` |
 | Journals (GJ, CRJ, CDJ, CkDJ) | `/reports/journals/csv` |
 
-Exports honour the same filters as the on-screen report and are UTF-8 encoded
+Exports honour the same filters as the on-screen report. Where the on-screen
+report can render an empty placeholder — no account selected, or no active
+fund cluster — the export instead returns 404 rather than a file of zeros
+that would read as a genuine statement of no activity. Exports are UTF-8 encoded
 with a byte order mark so spreadsheet software reads non-ASCII characters
 correctly. Journal exports are flat — one row per journal entry line — so the
 output can be pivoted and re-totalled independently.

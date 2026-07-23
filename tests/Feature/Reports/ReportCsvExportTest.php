@@ -267,3 +267,31 @@ it('refuses a ledger export when no active fund cluster exists', function () {
         ->get("/reports/general-ledger/csv?account_id={$this->cash->id}&date_from=2026-07-01&date_to=2026-07-31")
         ->assertNotFound();
 });
+
+it('neutralises formulas behind unicode whitespace and control characters', function () {
+    // ltrim()'s default charlist is ASCII only, so a non-breaking space or a
+    // form feed ahead of the trigger would otherwise reach the spreadsheet.
+    $rows = [["\u{00A0}=SUM(A1)", "\u{2007}+HYPERLINK(\"http://x\")", "\x0C=BAD()", "\u{200B}@SUM(A1)", "\u{00A0}plain"]];
+
+    $records = csv_records(Csv::download('probe.csv', ['a', 'b', 'c', 'd', 'e'], $rows));
+
+    expect($records[1][0])->toBe("'\u{00A0}=SUM(A1)");
+    expect($records[1][1])->toBe("'\u{2007}+HYPERLINK(\"http://x\")");
+    expect($records[1][2])->toBe("'\x0C=BAD()");
+    expect($records[1][3])->toBe("'\u{200B}@SUM(A1)");
+    expect($records[1][4])->toBe("\u{00A0}plain");
+});
+
+it('refuses trial-balance and journal exports when no active fund cluster exists', function () {
+    // Same reasoning as the ledger export: a zero report under a legitimate
+    // filename reads as a real statement rather than an absence of context.
+    $this->fundCluster->update(['is_active' => false]);
+
+    $this->actingAs($this->user)
+        ->get('/reports/trial-balance/csv?year=2026&month=7')
+        ->assertNotFound();
+
+    $this->actingAs($this->user)
+        ->get('/reports/journals/csv?journal_type=GJ&year=2026&month=7')
+        ->assertNotFound();
+});
