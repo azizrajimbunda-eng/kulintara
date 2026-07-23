@@ -134,7 +134,9 @@ with Pint, Prettier, and ESLint on every push and pull request.
 See [USER_GUIDE.md](USER_GUIDE.md) if you are here to *use* the system —
 it walks through each module by role, from issuing a receipt to posting and
 reversing a journal entry. See [DESIGN.md](DESIGN.md) for the full domain
-model and posting rules.
+model and posting rules, and [docs/notes](docs/notes) for write-ups of the
+more interesting problems — starting with
+[the PHPUnit setting that couldn't protect my database](docs/notes/phpunit-env-precedence.md).
 
 ## Running the demo locally
 
