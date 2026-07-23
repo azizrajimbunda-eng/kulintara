@@ -86,6 +86,10 @@ standard PostgreSQL, readable with any client.
 
 ## 5. Documentation
 
+- [USER_GUIDE.md](USER_GUIDE.md) — functional documentation for end users:
+  role permissions, administrator setup, the collections and disbursements
+  workflows, posting and reversal, reading exported reports, and what each
+  error message means.
 - [README.md](README.md) — what it is, installation, running the test suite.
 - [DESIGN.md](DESIGN.md) — the authoritative design contract: complete domain
   model, table and column definitions, enum values, routes, posting rules, and

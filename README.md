@@ -82,7 +82,10 @@ and date are frozen once a document number encoding them has been issued.
 226 tests cover the accounting behaviour. CI runs them on PostgreSQL along
 with Pint, Prettier, and ESLint on every push and pull request.
 
-See [DESIGN.md](DESIGN.md) for the full domain model and posting rules.
+See [USER_GUIDE.md](USER_GUIDE.md) if you are here to *use* the system —
+it walks through each module by role, from issuing a receipt to posting and
+reversing a journal entry. See [DESIGN.md](DESIGN.md) for the full domain
+model and posting rules.
 
 ## Running the demo locally
 
