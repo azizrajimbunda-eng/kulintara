@@ -86,6 +86,9 @@ standard PostgreSQL, readable with any client.
 
 ## 5. Documentation
 
+- [PRIVACY.md](PRIVACY.md) — personal data inventory, purpose and lawful
+  basis, access matrix, retention and deletion rationale, security measures,
+  and the deploying agency's controller obligations.
 - [USER_GUIDE.md](USER_GUIDE.md) — functional documentation for end users:
   role permissions, administrator setup, the collections and disbursements
   workflows, posting and reversal, reading exported reports, and what each
@@ -134,11 +137,17 @@ Kulintara is designed for deployment inside a single agency and is intended to
 be operated in compliance with the Philippine Data Privacy Act of 2012
 (Republic Act No. 10173).
 
-The personal data it holds is minimal and occupational: staff user accounts
-(name, email, role) and payee records needed to make lawful disbursements. It
-collects no personal data from members of the public, holds no biometric,
-health, or financial-identity data, and performs no profiling or automated
-decision-making about individuals.
+The personal data it holds is minimal and purpose-bound: staff user accounts
+(name, email, role); payee records needed to make lawful disbursements, which
+may include a Tax Identification Number and address; and the payer name and
+optional address recorded on an official receipt. Payers may be members of
+the public settling a fee, so the deploying agency's privacy notice must
+cover them. The system holds no biometric or health data, and performs no
+profiling or automated decision-making about any individual.
+
+A full data inventory, retention rationale, and a checklist of the deploying
+agency's obligations as Personal Information Controller are set out in
+[PRIVACY.md](PRIVACY.md).
 
 Passwords are stored using bcrypt and are never recoverable. There is no
 telemetry and no transmission of data to the maintainer or any third party —

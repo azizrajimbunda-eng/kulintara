@@ -158,6 +158,10 @@ setup, house style, and what makes a good pull request. All code
 contributions require a signed [CLA](CLA.md), which is what allows the
 project to be offered under both the AGPL and separate commercial terms.
 
+Handling personal data? [PRIVACY.md](PRIVACY.md) sets out exactly what the
+system stores, why, who can see it, and what the deploying agency is
+responsible for.
+
 Found a security issue? Please report it privately — see
 [SECURITY.md](SECURITY.md).
 
