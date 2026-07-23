@@ -60,4 +60,7 @@ jobs:
           # matched against the username, so it would also exempt any human
           # logged in as botond, botanist, bothra, and so on, silently
           # defeating the gate this workflow exists to be.
-          allowlist: ${{ github.repository_owner }},dependabot[bot],github-actions[bot],renovate[bot]
+          # TEMPORARY: the repository owner is deliberately omitted so the gate
+          # can be exercised end to end from the maintainer's own account.
+          # Restore ${{ github.repository_owner }} immediately after the test.
+          allowlist: dependabot[bot],github-actions[bot],renovate[bot]
