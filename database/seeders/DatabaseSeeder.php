@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PayeeSeeder::class,
             BankAccountSeeder::class,
+            DemoTransactionSeeder::class,
         ]);
     }
 }
