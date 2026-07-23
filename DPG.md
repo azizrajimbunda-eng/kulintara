@@ -208,11 +208,17 @@ records policies.
 The software contains no social features — no messaging, comments, profiles,
 or any user-to-user interaction — so it presents no vector for harassment
 between users. Its users are agency finance staff acting in an occupational
-capacity; it is not intended for and not made available to minors.
+capacity; it is not intended for and not made available to minors, and
+accounts exist only where an administrator creates one for an employee.
 
-Project spaces (issues and pull requests) are moderated by the maintainer, who
-may edit or remove abusive content and block offending accounts using GitHub's
-moderation tools.
+The project's community spaces are governed by a published
+[Code of Conduct](CODE_OF_CONDUCT.md) — the Contributor Covenant v2.1 — which
+sets out expected behaviour, a confidential reporting address, and graduated
+enforcement from correction through to permanent ban. The maintainer is the
+named enforcement contact and may additionally edit or remove abusive content,
+lock threads and block accounts using GitHub's moderation tools. Participation
+in those spaces is subject to GitHub's Terms of Service, which require users
+to be at least 13.
 
 ---
 

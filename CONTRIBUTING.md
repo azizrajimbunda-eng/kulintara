@@ -6,6 +6,8 @@ If you are new to the domain, [USER_GUIDE.md](USER_GUIDE.md) explains what
 the system does from a user's point of view — useful context before changing
 accounting logic.
 
+Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 Before anything else, please read the regulatory note in [NOTICE](NOTICE).
 This is a demonstration prototype of a government accounting system that
 has **not** been evaluated or approved by the Commission on Audit. Please
